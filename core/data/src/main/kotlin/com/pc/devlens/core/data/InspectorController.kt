@@ -13,8 +13,3 @@ interface InspectorController {
     fun setBubbleVisible(visible: Boolean)
     fun refreshBubble()
 }
-
-/** Implemented in :app, because only it knows the activity graph. */
-interface InspectorNavigator {
-    fun openInspector()
-}

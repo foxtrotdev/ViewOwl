@@ -40,7 +40,7 @@ fun ElementPage(
     if (node == null) {
         EmptyState(
             title = "No element selected",
-            message = "Tap the floating lens, then tap any element on the screen.",
+            message = "Tap an element on the screen to inspect it.",
             modifier = modifier,
         )
         return

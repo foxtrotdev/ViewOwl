@@ -62,7 +62,7 @@ fun LayoutPage(
     if (node == null) {
         EmptyState(
             title = "No element selected",
-            message = "Tap the floating lens and pick an element to see its layout geometry.",
+            message = "Tap an element on the screen to see its layout geometry.",
             modifier = modifier,
         )
         return
@@ -217,8 +217,8 @@ private fun LayoutCanvas(
 
             val nodes = snapshot.allNodes
                 .asSequence()
-                .filter { it.visible && !it.bounds.isEmpty && it.depth <= 6 }
-                .take(500)
+                .filter { it.visible && !it.bounds.isEmpty && it.depth <= 5 }
+                .take(350)
                 .toList()
 
             nodes.forEach { item ->
@@ -231,17 +231,12 @@ private fun LayoutCanvas(
                 val color = when {
                     item.uid == selected.uid -> primary
                     item.uid == parent?.uid -> secondary
-                    item.depth % 3 == 0 -> primary.copy(alpha = 0.45f)
-                    item.depth % 3 == 1 -> secondary.copy(alpha = 0.4f)
-                    else -> tertiary.copy(alpha = 0.35f)
+                    item.depth % 3 == 0 -> primary.copy(alpha = 0.35f)
+                    item.depth % 3 == 1 -> secondary.copy(alpha = 0.3f)
+                    else -> tertiary.copy(alpha = 0.25f)
                 }
                 drawRect(
-                    color = color.copy(alpha = 0.08f),
-                    topLeft = Offset(left, top),
-                    size = Size(width, height),
-                )
-                drawRect(
-                    color = color.copy(alpha = 0.55f),
+                    color = color,
                     topLeft = Offset(left, top),
                     size = Size(width, height),
                     style = Stroke(width = 1.dp.toPx()),

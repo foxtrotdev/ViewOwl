@@ -185,7 +185,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = onOpenLastInspection) {
-                            Text("Open report")
+                            Text("Open full report")
                         }
                     }
                 }

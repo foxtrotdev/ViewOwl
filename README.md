@@ -14,8 +14,11 @@ Działa lokalnie, bez roota i bez uprawnienia do internetu.
 - **Strings** — wszystkie teksty runtime, identyfikatory widoków, duplikaty i długości.
 - **Lint** — offline audyt: małe targety dotyku, brak etykiet, duplikaty ID,
   elementy poza ekranem i inne.
-- **Picker** — pływający lens nad innymi apkami, podświetlenie elementu i szczegóły.
-- **Eksport JSON** — kopiowanie, udostępnianie i zapis do pliku.
+- **Frozen overlay** — tap elementu od razu otwiera panel nad screenshotem
+  aplikacji. Bez przechodzenia do osobnej aktywności; hierarchia podświetla
+  elementy w tym samym oknie.
+- **Eksport JSON** — kopiowanie i udostępnianie jako plik; pełny raport ma
+  dodatkowo zapis do pliku.
 - **Screenshot** — przez `AccessibilityService.takeScreenshot` (Android 11+).
 
 ## Architektura
@@ -28,11 +31,13 @@ Działa lokalnie, bez roota i bez uprawnienia do internetu.
 :core:designsystem       motyw i komponenty Compose
 :feature:home            ekran startowy + HomeViewModel
 :feature:inspector       ekrany App/Element/Hierarchy/Layout/Strings/Lint
-:service                 AccessibilityService, bubble, picker, screenshot
+:service                 AccessibilityService, bubble, Compose overlay, screenshot
 ```
 
 - Kotlin 2.2, Jetpack Compose (Material 3), Hilt + KSP, MVVM + StateFlow.
 - Multi-module + version catalog (`gradle/libs.versions.toml`).
+- Overlay hostuje `ComposeView` z własnym `LifecycleOwner`/`SavedStateRegistryOwner`
+  (Java bridge dla Android-only `ViewTree*`).
 - Android Lint i Detekt włączone dla wszystkich modułów.
 - Testy JVM dla logiki domenowej (`:core:model`).
 
@@ -56,9 +61,22 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
    Na Androidzie 13+ może być najpierw potrzebne „Zezwalaj na ustawienia
    ograniczone” w informacjach o aplikacji.
 4. Otwórz dowolną apkę i tapnij pływający lens.
-5. Tapnij element, a potem **Details** w górnym pasku.
+5. Tapnij element. Panel inspektora otworzy się **od razu**, nad zamrożonym
+   screenshotem aplikacji.
 
 > DevLens nie jest domyślnym asystentem. Nie wymaga Google Play ani konta.
+
+## Jak działa overlay
+
+- Aplikacja pod spodem pozostaje widoczna jako screenshot; nie jest interaktywna.
+- Tap w dowolny element nad panelem zmienia zaznaczenie i podświetlenie.
+- Klik w wiersz w **Hierarchy** podświetla ten sam element na screenshocie.
+- Panel zwijasz/rozwijasz przyciskiem `▾`/`▴` w panelu lub w górnym pasku.
+- **Pick** robi nowy snapshot, **Close** zamyka overlay.
+- **Export → Copy JSON** kopiuje raport; **Share JSON** wysyła plik
+  `devlens-report.json` przez `FileProvider`.
+- **App info**, **Uninstall** i **Share** zamykają overlay przed otwarciem
+  systemowego ekranu, żeby nie zasłaniać go warstwą accessibility.
 
 ## Prywatność i uprawnienia
 
@@ -74,6 +92,10 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - „Layout” to heurystyka geometrii, nie oryginalny XML/Compose.
 - Screenshot wymaga API 30+; okna `FLAG_SECURE` będą czarne.
 - Compose/Flutter/WebView mogą mieć uproszczone drzewo dostępności.
+- Overlay jest zamrożony: aplikacja pod spodem nie przyjmuje dotyku do momentu
+  zamknięcia panelu. To celowe, zgodne z modelem sesji asystenta.
+- „Open full report” w Home otwiera opcjonalny statyczny raport z zapisem JSON;
+  główna inspekcja odbywa się w overlayu.
 
 ## Debug (tylko build debug)
 
