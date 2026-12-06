@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".debug.DebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.pc.devlens.DEBUG_PICK" />
+                <action android:name="com.pc.devlens.DEBUG_CAPTURE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
