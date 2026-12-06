@@ -34,6 +34,8 @@ object SnapshotCapture {
     ): InspectionSnapshot {
         val counter = AtomicInteger(0)
         val captured = ArrayList<WindowSnapshot>()
+        val metrics = service.resources.displayMetrics
+        val displayArea = (metrics.widthPixels * metrics.heightPixels).coerceAtLeast(1)
         val liveWindows = service.windows.orEmpty()
             .filter { it.root != null }
             .sortedByDescending { it.layer }
@@ -41,20 +43,22 @@ object SnapshotCapture {
         for (window in liveWindows) {
             val root = window.root ?: continue
             val packageName = root.packageName?.toString()
+            val bounds = Rect()
+            window.getBoundsInScreen(bounds)
+            val tooSmall = bounds.width() * bounds.height() < displayArea * 0.03f
             val skip = packageName == null ||
                 packageName == service.packageName ||
                 packageName == "com.android.systemui" ||
                 window.type == WindowType.ACCESSIBILITY_OVERLAY ||
                 window.type == WindowType.SPLIT_SCREEN_DIVIDER ||
-                window.type == WindowType.MAGNIFICATION_OVERLAY
+                window.type == WindowType.MAGNIFICATION_OVERLAY ||
+                tooSmall
             if (skip) {
                 recycle(root)
                 continue
             }
 
             val index = captured.size
-            val bounds = Rect()
-            window.getBoundsInScreen(bounds)
             val node = captureNode(
                 node = root,
                 windowIndex = index,
@@ -81,9 +85,10 @@ object SnapshotCapture {
             )
         }
 
-        val targetPackage = foregroundPackage
-            ?: captured.firstOrNull { it.type == WindowType.APPLICATION }?.root?.packageName?.takeIf { it.isNotBlank() }
+        // Prefer the biggest real app window over tiny system overlays (Edge Panel etc.).
+        val targetPackage = captured.firstOrNull { it.type == WindowType.APPLICATION }?.root?.packageName?.takeIf { it.isNotBlank() }
             ?: captured.firstOrNull()?.root?.packageName
+            ?: foregroundPackage
 
         return InspectionSnapshot(
             capturedAt = System.currentTimeMillis(),

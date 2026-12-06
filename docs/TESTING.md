@@ -39,13 +39,24 @@ Sprawdzone:
   `com.android.intentresolver`, brak `TransactionTooLargeException`.
 - [x] Brak crashy w `logcat` (`FATAL EXCEPTION`).
 
-Nie sprawdzono jeszcze:
+## S21 FE (SM-G990B, Android 16, API 36)
+
+- [x] Instalacja, start, usługa dostępności, bubble.
+- [x] Overlay nad launcherem: 84 węzły; tap Chrome → highlight + Element.
+- [x] Zakładki panelu (realne bounds: panel 936–2340, taby 1116–1260).
+- [x] Hierarchy: rozwinięte 20 wierszy; tap w wiersz wybiera węzeł.
+- [x] Bubble nie jest wypalony w screenshocie (160 ms po hide).
+- [x] Edge Panel odfiltrowany (mikro-okno < 3% ekranu).
+- [x] Ustawienia → Opcje programisty: `root=null`, brak drzewa; brak crasha.
+- [x] Po reinstallu czyszczenie przez force-stop + re-enable usługi.
+
+## Nie sprawdzono jeszcze
 
 - [ ] „App info” / „Uninstall” z panelu (kod zamyka overlay przed intentem).
 - [ ] „Save JSON” w opcjonalnym pełnym raporcie.
-- [ ] Bubble po zamknięciu overlayu przy `bubble_enabled=true`
-  (użytkownik ma obecnie wyłączony bubble).
+- [ ] Bubble po zamknięciu overlayu przy `bubble_enabled=true` na S21.
 - [ ] Tablet / dark mode / obrót.
+- [ ] Ekrany systemowe z `root=null` (wymagałyby fallbacku Assist API).
 
 ## Stary tryb pełnego raportu
 

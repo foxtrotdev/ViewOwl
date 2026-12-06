@@ -101,7 +101,10 @@ fun HierarchyPage(
                             if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             else MaterialTheme.colorScheme.background,
                         )
-                        .clickable { onSelect(node.uid) }
+                        .clickable {
+                            onSelect(node.uid)
+                            if (hasChildren) expanded = expanded + node.uid
+                        }
                         .padding(
                             start = (10 + row.depth.coerceAtMost(12) * 6).dp,
                             end = 12.dp,
@@ -118,15 +121,7 @@ fun HierarchyPage(
                         },
                         style = MonoSmallStyle,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .width(18.dp)
-                            .clickable(enabled = hasChildren) {
-                                expanded = if (expanded.contains(node.uid)) {
-                                    expanded - node.uid
-                                } else {
-                                    expanded + node.uid
-                                }
-                            },
+                        modifier = Modifier.width(18.dp),
                     )
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

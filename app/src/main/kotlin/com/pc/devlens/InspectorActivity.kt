@@ -84,7 +84,6 @@ class InspectorActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        android.util.Log.i("DevLens", "InspectorActivity resumed")
         controller.setBubbleVisible(false)
     }
 

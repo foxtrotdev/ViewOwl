@@ -149,7 +149,7 @@ fun HomeScreen(
                     Step(3, "Tap an element to inspect its properties.")
                     HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outline)
                     Text(
-                        text = "Shortcut: Inspect now closes DevLens and opens the picker on the app below.",
+                        text = "Shortcut: Inspect now closes DevLens and opens the inspector on the app below.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

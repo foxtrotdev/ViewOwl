@@ -62,7 +62,10 @@ class InspectorAccessibilityService : AccessibilityService() {
         if (bubble == null) {
             bubble = BubbleController(this, settings) { startPick() }
         }
-        bubble?.show()
+        // Do not flash the bubble over DevLens itself when the service reconnects.
+        val activePackage = rootInActiveWindow?.packageName?.toString()
+        ownAppForeground = activePackage == packageName
+        bubble?.setVisible(activePackage != null && !ownAppForeground)
         bubbleJob?.cancel()
         bubbleJob = scope.launch {
             settings.bubbleEnabled.collectLatest { enabled ->
@@ -118,12 +121,19 @@ class InspectorAccessibilityService : AccessibilityService() {
             return
         }
 
-        captureScreenshot { path ->
-            if (token != pickToken) return@captureScreenshot
-            preparing = false
-            if (overlay != null) return@captureScreenshot
-            showOverlay(snapshot.withScreenshot(path))
-        }
+        // Let WindowManager render the bubble removal before capturing the frame.
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (token != pickToken || overlay != null) {
+                preparing = false
+                return@postDelayed
+            }
+            captureScreenshot { path ->
+                if (token != pickToken) return@captureScreenshot
+                preparing = false
+                if (overlay != null) return@captureScreenshot
+                showOverlay(snapshot.withScreenshot(path))
+            }
+        }, 160)
     }
 
     fun setBubbleVisible(visible: Boolean) {
@@ -150,7 +160,11 @@ class InspectorAccessibilityService : AccessibilityService() {
         overlay = instance
         instance.show()
         repository.setSnapshot(snapshot)
-        Log.i(TAG, "Inspector overlay shown: ${snapshot.nodeCount} nodes")
+        Log.i(
+            TAG,
+            "Inspector overlay shown: ${snapshot.nodeCount} nodes from " +
+                snapshot.windows.joinToString { "${it.typeName}/${it.root?.packageName}" },
+        )
     }
 
     private fun closeOverlay() {
@@ -242,14 +256,18 @@ class InspectorAccessibilityService : AccessibilityService() {
 
     private fun captureSnapshot(): InspectionSnapshot? {
         return runCatching {
-            val target = lastPackage
-            val appInfo = target?.let { appInfoRepository.load(it) }
-            SnapshotCapture.capture(
+            val snapshot = SnapshotCapture.capture(
                 service = this,
-                foregroundPackage = target,
+                foregroundPackage = lastPackage,
                 activityClass = lastActivity,
-                appInfo = appInfo,
+                appInfo = null,
                 device = deviceInfoProvider.snapshot(),
+            )
+            val target = snapshot.targetPackage
+            val appInfo = target?.let { appInfoRepository.load(it) }
+            snapshot.copy(
+                appInfo = appInfo,
+                activityClass = if (target == lastPackage) lastActivity else null,
             )
         }.onFailure {
             Log.e(TAG, "Snapshot capture failed", it)

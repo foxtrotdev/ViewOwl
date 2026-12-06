@@ -94,6 +94,11 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - Compose/Flutter/WebView mogą mieć uproszczone drzewo dostępności.
 - Overlay jest zamrożony: aplikacja pod spodem nie przyjmuje dotyku do momentu
   zamknięcia panelu. To celowe, zgodne z modelem sesji asystenta.
+- Niektóre ekrany systemowe (np. Samsung „Opcje programisty”) zwracają
+  `root=null` w accessibility; DevLens nie pokaże dla nich drzewa. To
+  ograniczenie API — oryginał używał `AssistStructure`, które je widzi.
+- Na Samsungu Edge Panel jest mikro-oknem; DevLens odfiltrowuje okna poniżej
+  3% ekranu, żeby nie analizować przypadkowego overlayu.
 - „Open full report” w Home otwiera opcjonalny statyczny raport z zapisem JSON;
   główna inspekcja odbywa się w overlayu.
 

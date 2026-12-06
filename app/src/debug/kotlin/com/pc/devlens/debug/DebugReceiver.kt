@@ -3,6 +3,7 @@ package com.pc.devlens.debug
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.Toast
 import com.pc.devlens.InspectorActivity
 import com.pc.devlens.core.data.AccessibilityContract
@@ -16,6 +17,7 @@ class DebugReceiver : BroadcastReceiver() {
     @Inject lateinit var controller: InspectorController
 
     override fun onReceive(context: Context, intent: Intent) {
+        Log.i("DevLens", "DebugReceiver action=${intent.action}")
         when (intent.action) {
             AccessibilityContract.ACTION_DEBUG_PICK,
             AccessibilityContract.ACTION_DEBUG_CAPTURE,
@@ -33,6 +35,7 @@ class DebugReceiver : BroadcastReceiver() {
     }
 
     private fun pick(context: Context) {
+        Log.i("DevLens", "DebugReceiver connected=${controller.connected.value}")
         if (!controller.connected.value) {
             Toast.makeText(context, "DevLens service is not connected", Toast.LENGTH_SHORT).show()
         } else {
