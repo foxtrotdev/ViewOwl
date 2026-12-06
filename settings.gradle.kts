@@ -15,4 +15,12 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "DevLens"
+
 include(":app")
+include(":core:model")
+include(":core:data")
+include(":core:inspection")
+include(":core:designsystem")
+include(":feature:home")
+include(":feature:inspector")
+include(":service")

@@ -1,0 +1,21 @@
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    maxLineLength: 160
+  WildcardImport:
+    active: true
+
+complexity:
+  LongParameterList:
+    functionThreshold: 14
+    constructorThreshold: 18
+  TooManyFunctions:
+    thresholdInFiles: 25
+    thresholdInClasses: 22
+  LongMethod:
+    threshold: 100
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false

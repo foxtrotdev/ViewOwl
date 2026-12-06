@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DevLens</string>
-    <string name="accessibility_service_label">DevLens inspector</string>
-    <string name="accessibility_service_description">Inspect view hierarchy, ids, bounds and accessibility data of the app on screen. Screenshots are optional. All data stays on this device.</string>
 </resources>
