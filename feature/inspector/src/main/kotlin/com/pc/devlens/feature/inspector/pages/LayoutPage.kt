@@ -114,10 +114,10 @@ fun LayoutPage(
                 PropertyRow("Center", "${node.bounds.centerX}, ${node.bounds.centerY}")
                 PropertyRow("Parent", parent?.shortClass)
                 if (parent != null) {
-                    PropertyRow("Margin left", dp(node.bounds.left - parent.bounds.left, density))
-                    PropertyRow("Margin top", dp(node.bounds.top - parent.bounds.top, density))
-                    PropertyRow("Margin right", dp(parent.bounds.right - node.bounds.right, density))
-                    PropertyRow("Margin bottom", dp(parent.bounds.bottom - node.bounds.bottom, density))
+                    PropertyRow("Gap left", dp(node.bounds.left - parent.bounds.left, density))
+                    PropertyRow("Gap top", dp(node.bounds.top - parent.bounds.top, density))
+                    PropertyRow("Gap right", dp(parent.bounds.right - node.bounds.right, density))
+                    PropertyRow("Gap bottom", dp(parent.bounds.bottom - node.bounds.bottom, density))
                 }
             }
         }

@@ -47,6 +47,7 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var picker: PickerOverlay? = null
     private var currentSnapshot: InspectionSnapshot? = null
     private var picking = false
+    private var detailsHandled = false
     private var ownAppForeground = false
     private var lastPackage: String? = null
     private var lastActivity: String? = null
@@ -78,6 +79,12 @@ class InspectorAccessibilityService : AccessibilityService() {
             return
         }
 
+        if (picking && lastPackage != null && packageName != lastPackage) {
+            // The frozen snapshot belongs to another app; do not inspect stale data.
+            cancelPick()
+            return
+        }
+
         ownAppForeground = false
         lastPackage = packageName
         lastActivity = event.className?.toString()
@@ -88,6 +95,9 @@ class InspectorAccessibilityService : AccessibilityService() {
 
     fun startPick() {
         if (picking) return
+        picker?.destroy()
+        picker = null
+        detailsHandled = false
         val snapshot = captureSnapshot()
         if (snapshot == null || snapshot.windows.isEmpty()) {
             toast("No accessible windows. Check screen content access.")
@@ -96,7 +106,7 @@ class InspectorAccessibilityService : AccessibilityService() {
         }
         currentSnapshot = snapshot
         picking = true
-        bubble?.setVisible(false)
+        bubble?.hide()
         picker = PickerOverlay(
             service = this,
             snapshot = snapshot,
@@ -119,22 +129,27 @@ class InspectorAccessibilityService : AccessibilityService() {
         picker = null
         currentSnapshot = null
         picking = false
+        detailsHandled = false
         bubble?.setVisible(!ownAppForeground)
     }
 
     private fun openDetails(uid: Int) {
-        if (!picking) return
+        if (!picking || detailsHandled) return
         val snapshot = currentSnapshot ?: return
+        Log.i(TAG, "Details requested for node $uid")
+        detailsHandled = true
         picker?.destroy()
         picker = null
 
         // Let WindowManager remove the overlay before taking a screenshot.
         Handler(Looper.getMainLooper()).postDelayed({
             captureScreenshot { path ->
+                Log.i(TAG, "Screenshot path: $path")
                 repository.setSnapshot(snapshot.withScreenshot(path), uid)
                 currentSnapshot = null
                 picking = false
                 bubble?.setVisible(!ownAppForeground)
+                Log.i(TAG, "Opening inspector activity")
                 navigator.openInspector()
             }
         }, 180)

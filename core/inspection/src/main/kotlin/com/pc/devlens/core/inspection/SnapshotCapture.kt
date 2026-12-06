@@ -75,7 +75,7 @@ object SnapshotCapture {
                     focused = window.isFocused,
                     accessibilityFocused = window.isAccessibilityFocused,
                     bounds = bounds.toIntRect(),
-                    title = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) window.title?.toString() else null,
+                    title = window.title?.toString(),
                     root = node,
                 ),
             )
@@ -162,7 +162,11 @@ object SnapshotCapture {
             accessibilityFocused = node.isAccessibilityFocused,
             screenReaderFocusable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) node.isScreenReaderFocusable else false,
             showingHintText = node.isShowingHintText,
-            textSelectable = node.isTextSelectable,
+            textSelectable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                node.isTextSelectable
+            } else {
+                false
+            },
             importantForAccessibility = node.isImportantForAccessibility,
             actions = node.actionList.map { action ->
                 action.label?.toString()?.takeIf { it.isNotBlank() } ?: actionName(action.id)

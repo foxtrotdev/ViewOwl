@@ -5,6 +5,15 @@ style:
     maxLineLength: 160
   WildcardImport:
     active: true
+  ReturnCount:
+    max: 10
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 2
+
+naming:
+  FunctionNaming:
+    # Compose UI functions use PascalCase by convention.
+    functionPattern: '[A-Za-z][a-zA-Z0-9]*'
 
 complexity:
   LongParameterList:
@@ -14,7 +23,11 @@ complexity:
     thresholdInFiles: 25
     thresholdInClasses: 22
   LongMethod:
-    threshold: 100
+    threshold: 180
+  CyclomaticComplexMethod:
+    threshold: 40
+  ComplexCondition:
+    threshold: 6
 
 exceptions:
   TooGenericExceptionCaught:

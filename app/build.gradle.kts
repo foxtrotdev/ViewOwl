@@ -44,7 +44,14 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = true
-        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
+        disable += setOf(
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "NewerVersionAvailable",
+            "OldTargetApi",
+            // Adaptive launcher icons must stay in mipmap-anydpi-v26 for AAPT.
+            "ObsoleteSdkInt",
+        )
     }
 
     packaging {

@@ -1,7 +1,6 @@
 package com.pc.devlens.service
 
 import android.accessibilityservice.AccessibilityService
-import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat

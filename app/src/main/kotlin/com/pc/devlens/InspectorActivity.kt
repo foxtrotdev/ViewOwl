@@ -3,7 +3,6 @@ package com.pc.devlens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -12,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pc.devlens.core.data.InspectorController
 import com.pc.devlens.core.designsystem.theme.DevLensTheme
@@ -84,6 +84,7 @@ class InspectorActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        android.util.Log.i("DevLens", "InspectorActivity resumed")
         controller.setBubbleVisible(false)
     }
 
@@ -100,14 +101,14 @@ class InspectorActivity : ComponentActivity() {
     private fun openAppInfo(packageName: String) {
         val intent = Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:$packageName"),
+            "package:$packageName".toUri(),
         )
         runCatching { startActivity(intent) }
             .onFailure { toast("Cannot open app info") }
     }
 
     private fun uninstall(packageName: String) {
-        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
+        val intent = Intent(Intent.ACTION_DELETE, "package:$packageName".toUri())
         runCatching { startActivity(intent) }
             .onFailure { toast("Cannot open uninstall dialog") }
     }

@@ -129,7 +129,16 @@ object InspectionJsonExporter {
         put("importantForAccessibility", importantForAccessibility)
         put("actions", JSONArray(actions))
         put("extras", JSONObject(extras))
-        put("range", range?.let { JSONObject().put("type", it.type).put("current", it.current.toDouble()).put("min", it.min.toDouble()).put("max", it.max.toDouble()) } ?: JSONObject.NULL)
+        put(
+            "range",
+            range?.let {
+                JSONObject()
+                    .put("type", it.type)
+                    .put("current", it.current.toDouble())
+                    .put("min", it.min.toDouble())
+                    .put("max", it.max.toDouble())
+            } ?: JSONObject.NULL,
+        )
         put(
             "collection",
             collection?.let {

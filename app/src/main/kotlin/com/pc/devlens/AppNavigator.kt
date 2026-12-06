@@ -22,6 +22,7 @@ class AppNavigator @Inject constructor(
         }
         try {
             context.startActivity(intent)
+            Log.i("DevLens", "InspectorActivity start requested")
         } catch (error: Exception) {
             Log.e("DevLens", "Could not open InspectorActivity", error)
         }

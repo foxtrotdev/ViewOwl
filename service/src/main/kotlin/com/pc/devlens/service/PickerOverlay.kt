@@ -9,6 +9,8 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.util.Log
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -31,9 +33,8 @@ class PickerOverlay(
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val root = FrameLayout(service)
     private val highlight = HighlightView(service)
-    private var card: LinearLayout? = null
-    private var titleView: TextView? = null
-    private var textView: TextView? = null
+    private var hintView: TextView? = null
+    private var topDetails: TextView? = null
     private var selected: NodeSnapshot? = null
     private var shown = false
 
@@ -108,6 +109,21 @@ class PickerOverlay(
             setTextColor(Color.WHITE)
             textSize = 14f
             typeface = Typeface.MONOSPACE
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        val details = TextView(service).apply {
+            text = "Details"
+            setTextColor(Color.parseColor("#7CF5C4"))
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            isClickable = true
+            visibility = View.GONE
+            setOnClickListener {
+                Log.d("DevLens", "Top details tapped")
+                selected?.uid?.let(onDetails)
+            }
         }
         val close = TextView(service).apply {
             text = "  ✕  "
@@ -117,6 +133,7 @@ class PickerOverlay(
             setOnClickListener { onCancel() }
         }
         topBar.addView(hint, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        topBar.addView(details, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         topBar.addView(close, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         root.addView(
             topBar,
@@ -131,66 +148,13 @@ class PickerOverlay(
             },
         )
 
-        val bottomCard = LinearLayout(service).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = rounded("#F21B1B1F", dp(14), "#4D7CF5C4")
-            elevation = dp(12).toFloat()
-            visibility = View.GONE
-            isClickable = true
-            setOnClickListener { }
-        }
-        val title = TextView(service).apply {
-            setTextColor(Color.WHITE)
-            textSize = 14f
-            typeface = Typeface.MONOSPACE
-        }
-        val body = TextView(service).apply {
-            setTextColor(Color.parseColor("#B8C4CE"))
-            textSize = 13f
-            maxLines = 3
-            setPadding(0, dp(6), 0, dp(10))
-        }
-        val actions = LinearLayout(service).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-        actions.addView(
-            textButton("Pick another", filled = false) {
-                selected = null
-                highlight.node = null
-                highlight.invalidate()
-                bottomCard.visibility = View.GONE
-            },
-        )
-        actions.addView(
-            textButton("Details", filled = true) {
-                selected?.uid?.let(onDetails)
-            },
-        )
-        bottomCard.addView(title)
-        bottomCard.addView(body)
-        bottomCard.addView(actions)
-        root.addView(
-            bottomCard,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM,
-            ).apply {
-                leftMargin = dp(16)
-                rightMargin = dp(16)
-                bottomMargin = dp(28)
-            },
-        )
-
-        card = bottomCard
-        titleView = title
-        textView = body
+        hintView = hint
+        topDetails = details
     }
 
     private fun pick(x: Float, y: Float) {
         val node = HitTester.findNodeAt(snapshot, x.roundToInt(), y.roundToInt())
+        Log.d("DevLens", "Picker tap x=$x y=$y -> ${node?.className ?: "no node"}")
         if (node == null) {
             Toast.makeText(service, "No view at this point", Toast.LENGTH_SHORT).show()
             return
@@ -198,36 +162,12 @@ class PickerOverlay(
         selected = node
         highlight.node = node
         highlight.invalidate()
-        titleView?.text = buildString {
+        hintView?.text = buildString {
             append(node.shortClass)
             node.shortId?.let { append("  #").append(it) }
         }
-        textView?.text = node.textOrDescription
-            ?: node.hint?.takeIf { it.isNotBlank() }
-            ?: "No text. ${node.bounds.width} x ${node.bounds.height} px"
-        card?.visibility = View.VISIBLE
+        topDetails?.visibility = View.VISIBLE
     }
-
-    private fun textButton(label: String, filled: Boolean, onClick: () -> Unit): TextView =
-        TextView(service).apply {
-            text = label
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(14), dp(9), dp(14), dp(9))
-            if (filled) {
-                setTextColor(Color.parseColor("#0E1116"))
-                background = rounded("#7CF5C4", dp(20), null)
-            } else {
-                setTextColor(Color.parseColor("#7CF5C4"))
-                background = null
-            }
-            isClickable = true
-            setOnClickListener { onClick() }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { leftMargin = dp(6) }
-        }
 
     private fun rounded(fill: String, radius: Int, stroke: String?): GradientDrawable =
         GradientDrawable().apply {
@@ -259,7 +199,11 @@ class PickerOverlay(
         }
         private val labelPaint = Paint().apply {
             color = Color.WHITE
-            textSize = 11f * resources.displayMetrics.scaledDensity
+            textSize = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                11f,
+                resources.displayMetrics,
+            )
             typeface = Typeface.MONOSPACE
             isAntiAlias = true
         }
@@ -290,18 +234,24 @@ class PickerOverlay(
             val textWidth = labelPaint.measureText(label)
             val textHeight = labelPaint.textSize
             val padding = 4f * resources.displayMetrics.density
-            val labelTop = (bounds.top - textHeight - padding * 2)
-                .coerceAtLeast(0f)
+            val topSafe = 112f * resources.displayMetrics.density
+            val labelTop = if (bounds.top < topSafe) {
+                bounds.top + padding
+            } else {
+                bounds.top - textHeight - padding * 2
+            }.coerceAtLeast(0f)
+            val labelLeft = bounds.left.toFloat()
+                .coerceAtMost((canvas.width - textWidth - padding * 2).coerceAtLeast(0f))
             canvas.drawRect(
-                bounds.left.toFloat(),
+                labelLeft,
                 labelTop,
-                bounds.left + textWidth + padding * 2,
+                labelLeft + textWidth + padding * 2,
                 labelTop + textHeight + padding * 2,
                 labelBackground,
             )
             canvas.drawText(
                 label,
-                bounds.left + padding,
+                labelLeft + padding,
                 labelTop + textHeight + padding / 2,
                 labelPaint,
             )

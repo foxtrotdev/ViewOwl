@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.pc.devlens.core.designsystem.theme.MonoSmallStyle
 import com.pc.devlens.core.model.InspectionSnapshot
 import com.pc.devlens.core.model.NodeSnapshot
-import com.pc.devlens.core.model.forEachNode
 
 private data class TreeRow(val node: NodeSnapshot, val depth: Int)
 
@@ -105,7 +103,7 @@ fun HierarchyPage(
                         )
                         .clickable { onSelect(node.uid) }
                         .padding(
-                            start = (10 + row.depth.coerceAtMost(18) * 12).dp,
+                            start = (10 + row.depth.coerceAtMost(12) * 6).dp,
                             end = 12.dp,
                             top = 7.dp,
                             bottom = 7.dp,
@@ -227,5 +225,3 @@ private fun NodeSnapshot.matches(query: String): Boolean {
         contentDescription?.lowercase()?.contains(q) == true ||
         hint?.lowercase()?.contains(q) == true
 }
-
-private fun NodeSnapshot.walk(action: (NodeSnapshot) -> Unit) = forEachNode(action)

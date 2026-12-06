@@ -3,6 +3,7 @@ package com.pc.devlens
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         } catch (error: Exception) {
+            Log.e("DevLens", "Cannot open accessibility settings", error)
             Toast.makeText(this, "Cannot open accessibility settings", Toast.LENGTH_SHORT).show()
         }
     }

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import com.pc.devlens.InspectorActivity
 import com.pc.devlens.core.data.AccessibilityContract
 import com.pc.devlens.core.data.InspectorController
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,13 +20,24 @@ class DebugReceiver : BroadcastReceiver() {
             AccessibilityContract.ACTION_DEBUG_PICK,
             AccessibilityContract.ACTION_DEBUG_CAPTURE,
             -> {
-                if (!controller.connected.value) {
-                    Toast.makeText(context, "DevLens service is not connected", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(context, "DevLens debug pick", Toast.LENGTH_SHORT).show()
-                    controller.startPick()
-                }
+                pick(context)
             }
+
+            AccessibilityContract.ACTION_DEBUG_OPEN_REPORT -> {
+                val open = Intent(context, InspectorActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                runCatching { context.startActivity(open) }
+                    .onFailure { Toast.makeText(context, "Cannot open report", Toast.LENGTH_SHORT).show() }
+            }
+        }
+    }
+
+    private fun pick(context: Context) {
+        if (!controller.connected.value) {
+            Toast.makeText(context, "DevLens service is not connected", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, "DevLens debug pick", Toast.LENGTH_SHORT).show()
+            controller.startPick()
         }
     }
 }

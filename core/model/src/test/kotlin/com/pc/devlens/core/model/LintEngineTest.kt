@@ -65,6 +65,33 @@ class LintEngineTest {
     }
 
     @Test
+    fun `does not flag a clickable container with a labelled descendant`() {
+        val label = testNode(
+            uid = 3,
+            bounds = IntRect(20, 20, 200, 80),
+            text = "Wi-Fi",
+            depth = 2,
+            parentUid = 2,
+        )
+        val inner = testNode(
+            uid = 2,
+            bounds = IntRect(10, 10, 300, 100),
+            depth = 1,
+            parentUid = 1,
+            children = listOf(label),
+        )
+        val row = testNode(
+            uid = 1,
+            bounds = IntRect(0, 0, 320, 120),
+            clickable = true,
+            children = listOf(inner),
+        )
+        val report = LintEngine.analyze(testSnapshot(listOf(testWindow(root = row))))
+
+        assertTrue(report.issues.none { it.id == "empty-click-1" })
+    }
+
+    @Test
     fun `keeps error and warning ordering deterministic`() {
         val image = testNode(
             uid = 1,

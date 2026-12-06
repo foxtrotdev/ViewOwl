@@ -1,6 +1,5 @@
 package com.pc.devlens.feature.inspector.pages
 
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -65,7 +64,7 @@ fun ElementPage(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = {
-                        copyText(context, "DevLens element", node.asText(snapshot, context))
+                        copyText(context, "DevLens element", node.asText(snapshot))
                     }) {
                         Text("Copy all")
                     }
@@ -117,10 +116,10 @@ fun ElementPage(
                 PropertyRow("Center", "${node.bounds.centerX}, ${node.bounds.centerY}")
                 PropertyRow("Parent bounds", parent?.bounds?.toReadable())
                 if (parent != null) {
-                    PropertyRow("Margin left", dp(node.bounds.left - parent.bounds.left, snapshot.device.density))
-                    PropertyRow("Margin top", dp(node.bounds.top - parent.bounds.top, snapshot.device.density))
-                    PropertyRow("Margin right", dp(parent.bounds.right - node.bounds.right, snapshot.device.density))
-                    PropertyRow("Margin bottom", dp(parent.bounds.bottom - node.bounds.bottom, snapshot.device.density))
+                    PropertyRow("Gap left", dp(node.bounds.left - parent.bounds.left, snapshot.device.density))
+                    PropertyRow("Gap top", dp(node.bounds.top - parent.bounds.top, snapshot.device.density))
+                    PropertyRow("Gap right", dp(parent.bounds.right - node.bounds.right, snapshot.device.density))
+                    PropertyRow("Gap bottom", dp(parent.bounds.bottom - node.bounds.bottom, snapshot.device.density))
                 }
             }
         }
@@ -216,7 +215,7 @@ fun ElementPage(
     }
 }
 
-private fun NodeSnapshot.asText(snapshot: InspectionSnapshot, context: Context): String = buildString {
+private fun NodeSnapshot.asText(snapshot: InspectionSnapshot): String = buildString {
     appendLine("class: $className")
     appendLine("viewId: ${viewId ?: "-"}")
     appendLine("package: $packageName")

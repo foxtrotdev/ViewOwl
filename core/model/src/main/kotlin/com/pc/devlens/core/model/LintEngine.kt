@@ -74,7 +74,7 @@ object LintEngine {
                 )
             }
 
-            if (node.clickable && !node.hasText && node.children.none { it.hasText }) {
+            if (node.clickable && !node.hasTextDeep()) {
                 issues.add(
                     LintIssue(
                         id = "empty-click-${node.uid}",
@@ -157,4 +157,7 @@ object LintEngine {
 
         return LintReport(issues = sorted, nodeCount = snapshot.nodeCount)
     }
+
+    private fun NodeSnapshot.hasTextDeep(): Boolean =
+        hasText || children.any { it.hasTextDeep() }
 }
