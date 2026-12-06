@@ -10,8 +10,7 @@ Wynik: `BUILD SUCCESSFUL`.
 
 - `:core:model:test` — 17 testów JVM: hit-test, lint, layout inference, IntRect.
 - `detekt` — 0 zgłoszeń na wszystkich modułach.
-- `lintDebug` — 0 błędów; 2 kosmetyczne ostrzeżenia (fullBackupContent,
-  adaptive icon w `-v26`).
+- `lintDebug` — `No issues found` (0 błędów i 0 ostrzeżeń).
 - Detekt config: `config/detekt/detekt.yml`.
 - Raporty: `**/build/reports/detekt/detekt.xml`,
   `app/build/reports/lint-results-debug.html`.

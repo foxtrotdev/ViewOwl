@@ -39,7 +39,7 @@ Działa lokalnie, bez roota i bez uprawnienia do internetu.
 ## Build
 
 Wymagania: JDK 17+, Android SDK z `compileSdk 36`, `local.properties` z
-` sdk.dir=...`.
+`sdk.dir=...`.
 
 ```bash
 ./gradlew :app:assembleDebug
