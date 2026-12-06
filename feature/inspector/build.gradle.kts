@@ -39,8 +39,6 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:inspection"))
     implementation(project(":core:designsystem"))
-
-    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.foundation)
