@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.0.0
+
+Nowości
+
+• Pełny podgląd na telefonie i podgląd obok analizatora na tablecie w poziomie.
+• Powiększanie, przesuwanie i wybór elementu na zrzucie.
+• Eksport raportu JSON i zrzutu PNG w jednej paczce ZIP.
+• Czarna i granatowa paleta z bursztynowymi akcjami.
+
+Poprawki
+
+• Lupę można ukryć nad aplikacją i przywrócić w DevLens.
+• Rozwijanie drzewa i wybór wiersza mają osobne pola dotyku.
+• DevLens DEBUG instaluje się obok wersji produkcyjnej.

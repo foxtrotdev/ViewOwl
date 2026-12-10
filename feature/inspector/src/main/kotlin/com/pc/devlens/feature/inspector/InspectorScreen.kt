@@ -159,7 +159,7 @@ fun InspectorScreen(
                 containerColor = MaterialTheme.colorScheme.background,
                 contentColor = MaterialTheme.colorScheme.primary,
                 divider = {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 },
             ) {
                 InspectorTab.entries.forEach { tab ->

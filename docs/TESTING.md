@@ -63,11 +63,60 @@ Sprawdzone:
 `InspectorActivity` nadal istnieje jako opcjonalny statyczny raport (Home →
 „Open full report”). Zapewnia zapis JSON. Główna inspekcja odbywa się w overlayu.
 
+## Regresja podglądu na emulatorach API 36
+
+Dowody znajdują się lokalnie w `captures/preview-2026-12-10/`. Oba AVD
+działały w osobnych widocznych oknach. Na obu współistniały pakiety
+`com.pc.devlens` i `com.pc.devlens.debug`.
+
+- **Pixel 8, pion** — z Ustawień otwórz *Network & internet* i dotknij lupy.
+  W pełnym podglądzie wybierz *Mobile network security* z samego dołu.
+  Analizator pokazuje nazwę i `android:id/title`, a podgląd pokazuje zaznaczenie.
+  **Full preview** zachowuje zaznaczenie. **Back to app** wraca do Ustawień,
+  gdzie dotknięcie *VPN* otwiera ekran VPN. Dowody `final-phone-*.png`.
+- **Pixel Tablet, poziom** — na głównym ekranie Ustawień dotknij lupy.
+  W lewym podglądzie wybierz *Display & touch* z dolnego wiersza i sprawdź nazwę
+  oraz `android:id/title` po prawej. **Hierarchy** zachowuje wybór, a **Capture again**
+  pobiera nowy zrzut. Obrót do pionu i z powrotem przelicza układ i pobiera zrzut
+  w bieżącej orientacji. Dowody `final-tablet-*.png`.
+- **Lupa** — po zainstalowaniu i włączeniu usługi debug uruchom na dedykowanym
+  Pixelu 8 z domyślną pozycją lupy
+  `rtk bash docs/test-preview-lens.sh <serial> <katalog-dowodów>`.
+  Test przełącza `×` nad Ustawieniami, sprawdza stan przełącznika w DevLens
+  i przywraca lupę. Oczekiwany kod 0. Poprzedni APK zwrócił 1,
+  a aktualny 0 w `final-lens-regression.log`.
+- **Geometria podglądu** — `rtk ./gradlew :core:model:test` sprawdza wybór
+  dolnego elementu, proporcje, marginesy i ostatni piksel zrzutu.
+
+## Regresja celów dotykowych
+
+- **Pixel 8** — w Ustawieniach otwórz *Network & internet* i uruchom lupę.
+  Wybierz **Zoom in**, przesuń obraz do dołu i dotknij *Mobile network security*.
+  Szczegóły pokazują właściwy tekst i identyfikator `android:id/title`.
+- **Hierarchy** — po wskazaniu powyższego elementu uruchom
+  `rtk bash docs/test-hierarchy-touch.sh <serial> <katalog-dowodów>`.
+  Test na pełnym raporcie sprawdza pokazanie wskazanego wiersza, cel 48 dp,
+  zwinięcie, zaznaczenie etykietą i ponowne rozwinięcie.
+- **Pixel Tablet w poziomie** — w podglądzie głównego ekranu Ustawień
+  wybierz *Display & touch*. W **Hierarchy** użyj chevronu i sprawdź stan
+  przed i po przełączeniu. Powiększ podgląd, przeciągnij go i wybierz
+  podpis *Do Not Disturb, Bedtime* pod *Modes*. **Fit screen** przywraca
+  cały obraz i zachowuje zaznaczenie.
+
+Zrzuty i logi znajdują się w `captures/inspector-touch/`.
+
+## Paleta i czytelność
+
+Zapisz zrzut ekranu głównego DevLens w pionie na Pixelu 8 i uruchom
+`rtk python3 docs/check-palette.py <zrzut.png>` z dostępnym Pillow.
+Test sprawdza kolory na obrazie, kontrast tekstu oraz jasne ikony paska systemowego.
+Zrzuty i pomiary z bieżącej palety są w `captures/palette/`.
+
 ## Komendy pomocnicze
 
 ```bash
 adb shell settings put secure enabled_accessibility_services \
-  com.pc.devlens/com.pc.devlens.service.InspectorAccessibilityService
+  com.pc.devlens.debug/com.pc.devlens.service.InspectorAccessibilityService
 adb shell settings put secure accessibility_enabled 1
 adb shell dumpsys accessibility | grep -E 'DevLens|Enabled services'
 adb logcat -s DevLens

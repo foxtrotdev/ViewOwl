@@ -1,5 +1,6 @@
 package com.pc.devlens.feature.inspector.pages
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,12 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,6 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pc.devlens.core.designsystem.theme.MonoSmallStyle
@@ -41,23 +52,27 @@ fun HierarchyPage(
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }
-    var expanded by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var expanded by remember(snapshot) { mutableStateOf<Set<Int>>(emptySet()) }
+    var pendingReveal by remember(snapshot) { mutableStateOf<Int?>(null) }
     val listState = rememberLazyListState()
-
-    LaunchedEffect(selectedUid, snapshot) {
-        if (selectedUid != null) {
-            expanded = expanded + snapshot.pathTo(selectedUid).map { it.uid }
-        }
+    val filter = query.trim()
+    val rows = remember(snapshot, filter, expanded) {
+        buildRows(snapshot, filter, expanded)
     }
 
-    val rows = remember(snapshot, query, expanded) {
-        buildRows(snapshot, query.trim(), expanded)
+    LaunchedEffect(selectedUid, snapshot, filter) {
+        if (selectedUid == null) return@LaunchedEffect
+        val parents = snapshot.pathTo(selectedUid).dropLast(1).map { it.uid }
+        expanded = expanded + parents
+        pendingReveal = selectedUid
     }
 
-    LaunchedEffect(selectedUid, rows) {
-        val index = rows.indexOfFirst { it.node.uid == selectedUid }
+    LaunchedEffect(rows, pendingReveal) {
+        val uid = pendingReveal ?: return@LaunchedEffect
+        val index = rows.indexOfFirst { it.node.uid == uid }
         if (index >= 0) {
-            listState.animateScrollToItem(index)
+            if (listState.layoutInfo.visibleItemsInfo.none { it.key == uid }) listState.scrollToItem(index)
+            pendingReveal = null
         }
     }
 
@@ -93,7 +108,6 @@ fun HierarchyPage(
             items(rows, key = { it.node.uid }) { row ->
                 val node = row.node
                 val selected = node.uid == selectedUid
-                val hasChildren = node.children.isNotEmpty()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -101,66 +115,80 @@ fun HierarchyPage(
                             if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             else MaterialTheme.colorScheme.background,
                         )
-                        .clickable {
-                            onSelect(node.uid)
-                            if (hasChildren) expanded = expanded + node.uid
-                        }
-                        .padding(
-                            start = (10 + row.depth.coerceAtMost(12) * 6).dp,
-                            end = 12.dp,
-                            top = 7.dp,
-                            bottom = 7.dp,
-                        ),
+                        .padding(start = (4 + row.depth.coerceAtMost(10) * 5).dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = when {
-                            !hasChildren -> " "
-                            expanded.contains(node.uid) || query.isNotBlank() -> "▾"
-                            else -> "▸"
-                        },
-                        style = MonoSmallStyle,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.width(18.dp),
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = node.shortClass,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            node.shortId?.let {
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = it,
-                                    style = MonoSmallStyle,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                    maxLines = 1,
-                                )
-                            }
+                    if (node.children.isNotEmpty() && filter.isEmpty()) {
+                        val isExpanded = node.uid in expanded
+                        BranchButton(node.label, isExpanded) {
+                            expanded = if (isExpanded) expanded - node.uid else expanded + node.uid
                         }
-                        val label = node.textOrDescription
-                        if (!label.isNullOrBlank()) {
-                            Text(
-                                text = label,
-                                style = MonoSmallStyle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                    } else {
+                        Spacer(Modifier.width(48.dp))
                     }
-                    if (!node.visible) {
-                        Text(
-                            text = "hidden",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                    HierarchyNodeLabel(node, Modifier.weight(1f), onClick = { onSelect(node.uid) })
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BranchButton(label: String, expanded: Boolean, onClick: () -> Unit) {
+    val color = MaterialTheme.colorScheme.primary
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).semantics {
+            contentDescription = if (expanded) "Collapse $label" else "Expand $label"
+        },
+    ) {
+        Canvas(Modifier.size(24.dp)) {
+            val chevron = Path().apply {
+                moveTo(size.width * 0.38f, size.height * 0.23f)
+                lineTo(size.width * 0.65f, size.height * 0.50f)
+                lineTo(size.width * 0.38f, size.height * 0.77f)
+            }
+            rotate(if (expanded) 90f else 0f) {
+                drawPath(chevron, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HierarchyNodeLabel(node: NodeSnapshot, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier = modifier.heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClickLabel = "Select element", onClick = onClick)
+            .padding(end = 12.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(node.shortClass, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                node.shortId?.let {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = it,
+                        style = MonoSmallStyle,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            node.textOrDescription?.let {
+                Text(
+                    text = it,
+                    style = MonoSmallStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (!node.visible) {
+            Text("hidden", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }

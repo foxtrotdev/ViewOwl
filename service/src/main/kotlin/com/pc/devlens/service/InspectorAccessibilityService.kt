@@ -5,7 +5,9 @@ import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -21,6 +23,7 @@ import com.pc.devlens.core.data.AppInfoRepository
 import com.pc.devlens.core.data.DeviceInfoProvider
 import com.pc.devlens.core.data.InspectionRepository
 import com.pc.devlens.core.data.SettingsRepository
+import com.pc.devlens.core.inspection.InspectionBundleExporter
 import com.pc.devlens.core.inspection.SnapshotCapture
 import com.pc.devlens.core.model.InspectionSnapshot
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executor
@@ -46,7 +50,9 @@ class InspectorAccessibilityService : AccessibilityService() {
     @Inject lateinit var deviceInfoProvider: DeviceInfoProvider
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val handler = Handler(Looper.getMainLooper())
     private var bubbleJob: Job? = null
+    private var captureExportJob: Job? = null
     private var bubble: BubbleController? = null
     private var overlay: InspectorOverlay? = null
     private var preparing = false
@@ -83,9 +89,9 @@ class InspectorAccessibilityService : AccessibilityService() {
             val className = event.className?.toString().orEmpty()
             // Our overlay window uses this package too; only real DevLens activities
             // should hide the bubble and count as "own app foreground".
-            if (overlay == null && className in OWN_ACTIVITY_CLASSES) {
+            if (className in OWN_ACTIVITY_CLASSES) {
                 ownAppForeground = true
-                bubble?.setVisible(false)
+                closeOverlay()
             }
             return
         }
@@ -94,18 +100,19 @@ class InspectorAccessibilityService : AccessibilityService() {
             pickToken++
             preparing = false
         }
-        if (overlay != null && lastPackage != null && packageName != lastPackage) {
-            closeOverlay()
-            return
-        }
-
+        val targetChanged = lastPackage != null && packageName != lastPackage
         ownAppForeground = false
         lastPackage = packageName
         lastActivity = event.className?.toString()
-        bubble?.setVisible(overlay == null && !preparing)
+        if (overlay != null && targetChanged) closeOverlay() else refreshBubble()
     }
 
     override fun onInterrupt() = Unit
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (overlay != null || preparing) pickAgain() else bubble?.refresh()
+    }
 
     fun startPick() {
         if (overlay != null || preparing) return
@@ -113,18 +120,14 @@ class InspectorAccessibilityService : AccessibilityService() {
         ownAppForeground = false
         val token = ++pickToken
         bubble?.hide()
-        val snapshot = captureSnapshot()
-        if (snapshot == null || snapshot.windows.isEmpty()) {
-            preparing = false
-            toast("No accessible windows. Check screen content access.")
-            bubble?.setVisible(true)
-            return
-        }
-
         // Let WindowManager render the bubble removal before capturing the frame.
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (token != pickToken || overlay != null) {
+        handler.postDelayed({
+            if (token != pickToken || overlay != null) return@postDelayed
+            val snapshot = captureSnapshot()
+            if (snapshot == null || snapshot.windows.isEmpty()) {
                 preparing = false
+                toast("No accessible windows. Check screen content access.")
+                refreshBubble()
                 return@postDelayed
             }
             captureScreenshot { path ->
@@ -154,6 +157,7 @@ class InspectorAccessibilityService : AccessibilityService() {
             onSelected = { uid -> repository.select(uid) },
             onCopyJson = ::copyJson,
             onShareJson = ::shareJson,
+            onShareCapture = { uid -> shareCapture(snapshot, uid) },
             onOpenAppInfo = ::openAppInfo,
             onUninstall = ::uninstall,
         )
@@ -170,17 +174,21 @@ class InspectorAccessibilityService : AccessibilityService() {
     private fun closeOverlay() {
         pickToken++
         preparing = false
-        ownAppForeground = false
         overlay?.destroy()
         overlay = null
-        bubble?.setVisible(true)
+        refreshBubble()
     }
 
     private fun pickAgain() {
         overlay?.destroy()
         overlay = null
-        pickToken++
-        Handler(Looper.getMainLooper()).postDelayed({ startPick() }, 220)
+        preparing = true
+        val token = ++pickToken
+        handler.postDelayed({
+            if (token != pickToken) return@postDelayed
+            preparing = false
+            if (!ownAppForeground) startPick()
+        }, 220)
     }
 
     private fun copyJson(json: String) {
@@ -193,26 +201,34 @@ class InspectorAccessibilityService : AccessibilityService() {
     private fun shareJson(json: String) {
         Log.i(TAG, "Sharing JSON as file: ${json.length} chars")
         val file = File(cacheDir, "devlens-report.json")
-        val uri = runCatching {
+        val chooser = runCatching {
             file.writeText(json, Charsets.UTF_8)
-            FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            createExportChooser(file, "application/json", "Share DevLens report", "DevLens inspection",
+                "DevLens inspection report (JSON attached).")
         }.onFailure {
             Log.e(TAG, "Could not prepare JSON file", it)
             toast("Could not prepare JSON file")
         }.getOrNull() ?: return
-
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = "application/json"
-            putExtra(Intent.EXTRA_SUBJECT, "DevLens inspection")
-            putExtra(Intent.EXTRA_TEXT, "DevLens inspection report (JSON attached).")
-            putExtra(Intent.EXTRA_STREAM, uri)
-            clipData = ClipData.newUri(contentResolver, "DevLens report", uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        val chooser = Intent.createChooser(send, "Share DevLens report").apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
         startExternal(chooser, "No sharing app available")
+    }
+
+    private fun shareCapture(snapshot: InspectionSnapshot, selectedUid: Int?) {
+        val source = overlay ?: return
+        if (captureExportJob?.isActive == true) return
+        captureExportJob = scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = InspectionBundleExporter.export(cacheDir, snapshot, selectedUid)
+                    createExportChooser(file, "application/zip", "Share DevLens capture", "DevLens capture")
+                }
+            }
+            if (overlay !== source) return@launch
+            val chooser = result.onFailure {
+                Log.e(TAG, "Could not prepare capture ZIP", it)
+                toast("Could not prepare capture ZIP")
+            }.getOrNull() ?: return@launch
+            startExternal(chooser, "No sharing app available")
+        }
     }
 
     private fun openAppInfo(packageName: String) {
@@ -237,6 +253,7 @@ class InspectorAccessibilityService : AccessibilityService() {
      * starting from a background service after the overlay is gone.
      */
     private fun startExternal(intent: Intent, failureMessage: String) {
+        val source = overlay
         val started = runCatching { startActivity(intent) }
             .onSuccess { Log.i(TAG, "External activity started: ${intent.action}") }
             .onFailure {
@@ -245,12 +262,8 @@ class InspectorAccessibilityService : AccessibilityService() {
             }
             .isSuccess
         if (!started) return
-        Handler(Looper.getMainLooper()).postDelayed({
-            overlay?.destroy()
-            overlay = null
-            pickToken++
-            preparing = false
-            bubble?.setVisible(!ownAppForeground)
+        handler.postDelayed({
+            if (source != null && overlay === source) closeOverlay()
         }, 300)
     }
 
@@ -337,6 +350,8 @@ class InspectorAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         Log.i(TAG, "Accessibility service destroyed")
+        pickToken++
+        handler.removeCallbacksAndMessages(null)
         controller.detach(this)
         bubbleJob?.cancel()
         scope.cancel()
@@ -357,5 +372,26 @@ class InspectorAccessibilityService : AccessibilityService() {
             "com.pc.devlens.MainActivity",
             "com.pc.devlens.InspectorActivity",
         )
+    }
+}
+
+private fun Context.createExportChooser(
+    file: File,
+    mimeType: String,
+    title: String,
+    subject: String,
+    message: String? = null,
+): Intent {
+    val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        message?.let { putExtra(Intent.EXTRA_TEXT, it) }
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newUri(contentResolver, subject, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    return Intent.createChooser(send, title).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 }

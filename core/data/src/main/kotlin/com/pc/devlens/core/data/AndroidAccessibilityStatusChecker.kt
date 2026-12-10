@@ -25,11 +25,6 @@ class AndroidAccessibilityStatusChecker @Inject constructor(
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
         ).orEmpty()
 
-        return flat.split(':').any { entry ->
-            entry.equals(expected.flattenToString(), ignoreCase = true) ||
-                entry.equals(expected.flattenToShortString(), ignoreCase = true) ||
-                entry.endsWith("/${AccessibilityContract.SERVICE_CLASS}", ignoreCase = true) ||
-                entry.contains(AccessibilityContract.SERVICE_CLASS, ignoreCase = true)
-        }
+        return flat.split(':').any { ComponentName.unflattenFromString(it) == expected }
     }
 }

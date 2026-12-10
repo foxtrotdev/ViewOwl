@@ -39,7 +39,7 @@ fun SectionCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(16.dp)) {
             if (title != null) {
@@ -130,7 +130,7 @@ fun MonoSmallText(
 
 @Composable
 fun StatusPill(text: String, active: Boolean, modifier: Modifier = Modifier) {
-    val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier = modifier,
         color = color.copy(alpha = 0.12f),

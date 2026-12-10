@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="inspect_screen">Inspect screen</string>
+    <string name="hide_floating_lens">Hide floating lens</string>
+    <string name="floating_lens_hidden">Lens hidden. Turn it back on in DevLens.</string>
     <string name="accessibility_service_label">DevLens inspector</string>
     <string name="accessibility_service_description">Inspect view hierarchy, ids, bounds and accessibility data of the app on screen. Screenshots are optional. All data stays on this device.</string>
 </resources>

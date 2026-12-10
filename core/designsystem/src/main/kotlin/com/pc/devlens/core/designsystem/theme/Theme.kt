@@ -3,29 +3,62 @@ package com.pc.devlens.core.designsystem.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-
-private val DevLensColorScheme = darkColorScheme(
-    primary = DevLensPrimary,
-    onPrimary = DevLensBackground,
-    secondary = DevLensSecondary,
-    onSecondary = DevLensBackground,
-    tertiary = DevLensTertiary,
-    onTertiary = DevLensBackground,
-    background = DevLensBackground,
-    onBackground = DevLensOnSurface,
-    surface = DevLensSurface,
-    onSurface = DevLensOnSurface,
-    surfaceVariant = DevLensSurfaceHigh,
-    onSurfaceVariant = DevLensMuted,
-    error = DevLensError,
-    onError = DevLensBackground,
-    outline = DevLensOutline,
-)
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.res.colorResource
+import com.pc.devlens.core.designsystem.R
 
 @Composable
 fun DevLensTheme(content: @Composable () -> Unit) {
+    val black = colorResource(R.color.devlens_black)
+    val navy = colorResource(R.color.devlens_navy)
+    val amber = colorResource(R.color.devlens_amber)
+    val gray = colorResource(R.color.devlens_gray)
+    val white = colorResource(R.color.devlens_white)
+    val colors = remember(black, navy, amber, gray, white) {
+        val raisedSurface = gray.copy(alpha = 0.08f).compositeOver(navy)
+        darkColorScheme(
+            primary = amber,
+            onPrimary = black,
+            primaryContainer = amber.copy(alpha = 0.16f).compositeOver(navy),
+            onPrimaryContainer = amber,
+            inversePrimary = navy,
+            secondary = white,
+            onSecondary = navy,
+            secondaryContainer = raisedSurface,
+            onSecondaryContainer = white,
+            tertiary = gray,
+            onTertiary = navy,
+            tertiaryContainer = raisedSurface,
+            onTertiaryContainer = gray,
+            background = black,
+            onBackground = white,
+            surface = navy,
+            onSurface = white,
+            surfaceVariant = raisedSurface,
+            onSurfaceVariant = gray,
+            surfaceTint = amber,
+            surfaceDim = black,
+            surfaceBright = raisedSurface,
+            surfaceContainerLowest = black,
+            surfaceContainerLow = navy,
+            surfaceContainer = navy,
+            surfaceContainerHigh = raisedSurface,
+            surfaceContainerHighest = raisedSurface,
+            inverseSurface = gray,
+            inverseOnSurface = navy,
+            error = amber,
+            onError = black,
+            errorContainer = raisedSurface,
+            onErrorContainer = amber,
+            outline = gray.copy(alpha = 0.52f).compositeOver(navy),
+            outlineVariant = gray.copy(alpha = 0.24f).compositeOver(navy),
+            scrim = black,
+        )
+    }
+
     MaterialTheme(
-        colorScheme = DevLensColorScheme,
+        colorScheme = colors,
         typography = DevLensTypography,
         content = content,
     )

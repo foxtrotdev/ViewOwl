@@ -1,7 +1,8 @@
 # DevLens
 
-DevLens to lokalny inspektor interfejsu Androida.
-Działa lokalnie, bez roota i bez uprawnienia do internetu.
+DevLens to lokalny inspektor interfejsu Androida na telefony i tablety.
+Pływająca lupa otwiera podgląd ekranu, na którym możesz wskazać element
+i odczytać jego właściwości, położenie oraz miejsce w hierarchii.
 
 ## Co potrafi
 
@@ -14,9 +15,8 @@ Działa lokalnie, bez roota i bez uprawnienia do internetu.
 - **Strings** — wszystkie teksty runtime, identyfikatory widoków, duplikaty i długości.
 - **Lint** — offline audyt: małe targety dotyku, brak etykiet, duplikaty ID,
   elementy poza ekranem i inne.
-- **Frozen overlay** — tap elementu od razu otwiera panel nad screenshotem
-  aplikacji. Bez przechodzenia do osobnej aktywności; hierarchia podświetla
-  elementy w tym samym oknie.
+- **Podgląd aplikacji** — cały zrzut mieści się w podglądzie, a tap pokazuje
+  szczegóły elementu. Na poziomym tablecie podgląd jest po lewej, a analizator po prawej.
 - **Eksport JSON** — kopiowanie i udostępnianie jako plik; pełny raport ma
   dodatkowo zapis do pliku.
 - **Screenshot** — przez `AccessibilityService.takeScreenshot` (Android 11+).
@@ -56,31 +56,35 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 ## Instalacja i pierwsze uruchomienie
 
 1. Zainstaluj APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-2. Otwórz DevLens.
-3. Włącz usługę w **Ustawienia → Dostępność → DevLens inspector**.
+2. Otwórz **DevLens DEBUG**. Wersja debug ma pakiet `com.pc.devlens.debug`.
+3. Włącz usługę w **Ustawienia → Dostępność → DevLens DEBUG**.
    Na Androidzie 13+ może być najpierw potrzebne „Zezwalaj na ustawienia
    ograniczone” w informacjach o aplikacji.
-4. Otwórz dowolną apkę i tapnij pływający lens.
-5. Tapnij element. Panel inspektora otworzy się **od razu**, nad zamrożonym
-   screenshotem aplikacji.
+4. Otwórz aplikację do analizy i tapnij pływającą lupę.
+5. Tapnij element w podglądzie, żeby wyświetlić jego szczegóły.
 
 > DevLens nie jest domyślnym asystentem. Nie wymaga Google Play ani konta.
 
 ## Jak działa overlay
 
-- Aplikacja pod spodem pozostaje widoczna jako screenshot; nie jest interaktywna.
-- Tap w dowolny element nad panelem zmienia zaznaczenie i podświetlenie.
-- Klik w wiersz w **Hierarchy** podświetla ten sam element na screenshocie.
-- Panel zwijasz/rozwijasz przyciskiem `▾`/`▴` w panelu lub w górnym pasku.
-- **Pick** robi nowy snapshot, **Close** zamyka overlay.
-- **Export → Copy JSON** kopiuje raport; **Share JSON** wysyła plik
+- Telefon otwiera **pełny podgląd**. Po tapnięciu elementu pokazuje szczegóły
+  poniżej zrzutu. **Full preview** powiększa zrzut z aktualnym zaznaczeniem.
+- Na szerokim ekranie w poziomie tap w podgląd po lewej od razu aktualizuje analizator po prawej.
+- Kliknięcie wiersza w **Hierarchy** podświetla element w podglądzie. Osobny
+  przycisk ze strzałką rozwija lub zwija gałąź.
+- **Zoom in** powiększa zrzut. Przeciągnij go, aby dotrzeć do elementu przy
+  krawędzi, albo wybierz **Fit screen**, żeby wrócić do całego obrazu.
+- **Back to app** wraca do działającej aplikacji. **More → Capture again** pobiera nowy zrzut.
+- `×` przy pływającej lupie ją wyłącza. Przywraca ją przełącznik **Floating lens** w DevLens.
+- **More → Copy JSON** kopiuje raport, a **Share JSON** wysyła plik
   `devlens-report.json` przez `FileProvider`.
+- **More → Share capture (ZIP)** udostępnia raport i obraz z tego samego przechwycenia.
 - **App info**, **Uninstall** i **Share** zamykają overlay przed otwarciem
   systemowego ekranu, żeby nie zasłaniać go warstwą accessibility.
 
 ## Prywatność i uprawnienia
 
-- Brak `INTERNET` — dane nie opuszczają urządzenia.
+- DevLens przetwarza dane na urządzeniu. Udostępnienie eksportu uruchamia systemowe menu.
 - `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków na wyraźne żądanie.
 - `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej apki.
 - Screenshot jest opcjonalny i zapisywany w cache aplikacji.
@@ -92,11 +96,9 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - „Layout” to heurystyka geometrii, nie oryginalny XML/Compose.
 - Screenshot wymaga API 30+; okna `FLAG_SECURE` będą czarne.
 - Compose/Flutter/WebView mogą mieć uproszczone drzewo dostępności.
-- Overlay jest zamrożony: aplikacja pod spodem nie przyjmuje dotyku do momentu
-  zamknięcia panelu. To celowe, zgodne z modelem sesji asystenta.
-- Niektóre ekrany systemowe (np. Samsung „Opcje programisty”) zwracają
-  `root=null` w accessibility; DevLens nie pokaże dla nich drzewa. To
-  ograniczenie API — oryginał używał `AssistStructure`, które je widzi.
+- Podgląd używa zamrożonego zrzutu. **Back to app** wraca do działającej aplikacji.
+- Na niektórych ekranach systemowych, np. „Opcje programisty” na Samsungu,
+  Android może zwrócić `root=null`. Drzewo interfejsu jest wtedy niedostępne.
 - Na Samsungu Edge Panel jest mikro-oknem; DevLens odfiltrowuje okna poniżej
   3% ekranu, żeby nie analizować przypadkowego overlayu.
 - „Open full report” w Home otwiera opcjonalny statyczny raport z zapisem JSON;
@@ -106,12 +108,13 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ```bash
 adb shell am broadcast -a com.pc.devlens.DEBUG_PICK \
-  -n com.pc.devlens/.debug.DebugReceiver
+  -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver
 adb shell am broadcast -a com.pc.devlens.DEBUG_OPEN_REPORT \
-  -n com.pc.devlens/.debug.DebugReceiver
+  -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver
 ```
 
 ## Dokumentacja
 
 - `docs/TESTING.md` — dowody i komendy testowe.
+- `docs/MCP.md` — eksport przechwycenia do lokalnego MCP na Macu.
 - `PLAN.md` — checklista i status prac.

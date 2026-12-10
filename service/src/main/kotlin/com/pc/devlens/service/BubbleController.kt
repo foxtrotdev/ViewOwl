@@ -2,7 +2,6 @@ package com.pc.devlens.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -12,7 +11,9 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.LinearLayout
 import com.pc.devlens.core.data.SettingsRepository
+import com.pc.devlens.core.designsystem.R as DesignSystemR
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -22,7 +23,7 @@ class BubbleController(
     private val onClick: () -> Unit,
 ) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
-    private var view: ImageView? = null
+    private var view: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
 
     private var enabled = settings.bubbleEnabled.value
@@ -77,40 +78,59 @@ class BubbleController(
         hide()
     }
 
-    private fun buildView(): ImageView {
-        val size = dp(56)
-        val bubble = ImageView(service).apply {
-            setImageResource(com.pc.devlens.service.R.drawable.ic_lens_bubble)
-            imageTintList = ColorStateList.valueOf(Color.parseColor("#7CF5C4"))
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            contentDescription = "DevLens inspect"
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+    private fun buildView(): LinearLayout {
+        val accent = service.getColor(DesignSystemR.color.devlens_amber)
+        val foreground = service.getColor(DesignSystemR.color.devlens_gray)
+        return LinearLayout(service).apply {
+            orientation = LinearLayout.HORIZONTAL
             elevation = dp(8).toFloat()
             background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#161B22"))
-                setStroke(dp(2), Color.parseColor("#7CF5C4"))
+                cornerRadius = dp(BUTTON_SIZE / 2).toFloat()
+                setColor(service.getColor(DesignSystemR.color.devlens_navy))
+                setStroke(dp(1), accent)
             }
-            layoutParams = android.widget.FrameLayout.LayoutParams(size, size)
-            setOnTouchListener(DragTouchListener())
+            addView(ImageView(service).apply {
+                setImageResource(R.drawable.ic_lens_bubble)
+                imageTintList = ColorStateList.valueOf(accent)
+                contentDescription = service.getString(R.string.inspect_screen)
+                tooltipText = contentDescription
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener { onClick() }
+                setOnTouchListener(DragTouchListener())
+            }, LinearLayout.LayoutParams(dp(BUTTON_SIZE), dp(BUTTON_SIZE)))
+            addView(ImageView(service).apply {
+                setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                imageTintList = ColorStateList.valueOf(foreground)
+                contentDescription = service.getString(R.string.hide_floating_lens)
+                tooltipText = contentDescription
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(14), dp(14), dp(14), dp(14))
+                setOnClickListener {
+                    settings.setBubbleEnabled(false)
+                    android.widget.Toast.makeText(
+                        service,
+                        R.string.floating_lens_hidden,
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }, LinearLayout.LayoutParams(dp(BUTTON_SIZE), dp(BUTTON_SIZE)))
         }
-        return bubble
     }
 
     private fun buildParams(): WindowManager.LayoutParams {
         val position = settings.bubblePosition()
         val metrics = service.resources.displayMetrics
-        val size = dp(56)
         val defaultX = dp(16)
         val defaultY = (metrics.heightPixels * 0.28f).roundToInt()
         val x = (if (position.x == 0 && position.y == 0) defaultX else position.x)
-            .coerceIn(0, (metrics.widthPixels - size).coerceAtLeast(0))
+            .coerceIn(0, (metrics.widthPixels - dp(DOCK_WIDTH)).coerceAtLeast(0))
         val y = (if (position.x == 0 && position.y == 0) defaultY else position.y)
-            .coerceIn(0, (metrics.heightPixels - size).coerceAtLeast(0))
+            .coerceIn(0, (metrics.heightPixels - dp(BUTTON_SIZE)).coerceAtLeast(0))
 
         return WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            dp(DOCK_WIDTH),
+            dp(BUTTON_SIZE),
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -152,12 +172,11 @@ class BubbleController(
                     if (!dragging && (abs(dx) > slop || abs(dy) > slop)) dragging = true
                     if (dragging) {
                         val metrics = service.resources.displayMetrics
-                        val size = dp(56)
                         layout.x = (startX + dx).roundToInt()
-                            .coerceIn(0, (metrics.widthPixels - size).coerceAtLeast(0))
+                            .coerceIn(0, (metrics.widthPixels - dp(DOCK_WIDTH)).coerceAtLeast(0))
                         layout.y = (startY + dy).roundToInt()
-                            .coerceIn(0, (metrics.heightPixels - size).coerceAtLeast(0))
-                        runCatching { windowManager.updateViewLayout(v, layout) }
+                            .coerceIn(0, (metrics.heightPixels - dp(BUTTON_SIZE)).coerceAtLeast(0))
+                        view?.let { dock -> runCatching { windowManager.updateViewLayout(dock, layout) } }
                     }
                 }
 
@@ -165,7 +184,7 @@ class BubbleController(
                     if (dragging) {
                         settings.setBubblePosition(layout.x, layout.y)
                     } else {
-                        onClick()
+                        v.performClick()
                     }
                 }
 
@@ -177,4 +196,9 @@ class BubbleController(
 
     private fun dp(value: Int): Int =
         (value * service.resources.displayMetrics.density).roundToInt()
+
+    private companion object {
+        const val BUTTON_SIZE = 48
+        const val DOCK_WIDTH = BUTTON_SIZE * 2
+    }
 }

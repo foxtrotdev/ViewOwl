@@ -130,9 +130,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Show bubble over other apps", style = MaterialTheme.typography.bodyMedium)
+                            Text("Show lens over other apps", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                text = "Tap it to freeze the screen and pick an element.",
+                                text = "Tap the lens to inspect. Tap × beside it to hide the lens.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -147,7 +147,7 @@ fun HomeScreen(
                     Step(1, "Enable the accessibility service.")
                     Step(2, "Open any app and tap the floating lens.")
                     Step(3, "Tap an element to inspect its properties.")
-                    HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         text = "Shortcut: Inspect now closes DevLens and opens the inspector on the app below.",
                         style = MaterialTheme.typography.bodySmall,

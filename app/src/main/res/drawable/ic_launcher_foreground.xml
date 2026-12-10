@@ -7,19 +7,19 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M50,30 A20,20 0 1,0 50,70 A20,20 0 1,0 50,30"
-        android:strokeColor="#7CF5C4"
+        android:strokeColor="@color/devlens_amber"
         android:strokeLineCap="round"
         android:strokeWidth="6" />
     <path
         android:fillColor="#00000000"
         android:pathData="M64,64 L81,81"
-        android:strokeColor="#7CF5C4"
+        android:strokeColor="@color/devlens_amber"
         android:strokeLineCap="round"
         android:strokeWidth="8" />
     <path
         android:fillColor="#00000000"
         android:pathData="M50,38 L50,45 M50,55 L50,62 M38,50 L45,50 M55,50 L62,50"
-        android:strokeColor="#67E8F9"
+        android:strokeColor="@color/devlens_gray"
         android:strokeLineCap="round"
         android:strokeWidth="3" />
 </vector>

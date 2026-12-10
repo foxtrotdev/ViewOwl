@@ -24,6 +24,7 @@ class InspectorOverlay(
     private val onSelected: (Int) -> Unit,
     private val onCopyJson: (String) -> Unit,
     private val onShareJson: (String) -> Unit,
+    private val onShareCapture: (Int?) -> Unit,
     private val onOpenAppInfo: (String) -> Unit,
     private val onUninstall: (String) -> Unit,
 ) {
@@ -50,6 +51,7 @@ class InspectorOverlay(
                     onUninstall = onUninstall,
                     onCopyJson = onCopyJson,
                     onShareJson = onShareJson,
+                    onShareCapture = onShareCapture,
                     onPickAgain = onPickAgain,
                     onClose = onClose,
                 )
