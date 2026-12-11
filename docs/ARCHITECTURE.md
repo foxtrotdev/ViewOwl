@@ -32,5 +32,6 @@ kontraktów albo wprowadzenie przypadków użycia będzie zasadne, gdy pojawi
 się kolejny adapter lub przepływ wymagający współdzielonej logiki.
 
 Wariant debug udostępnia chronione punkty wejścia dla ADB. Wariant
-release zawiera produkcyjny inspektor i systemowy eksport. Serwer MCP
-działa jako osobny projekt na Macu. [MCP](MCP.md)
+release zawiera produkcyjny inspektor i systemowy eksport. Wydania buduje
+[GitHub Actions](../.github/workflows/release.yml), a opis procesu jest
+w [RELEASING](RELEASING.md).

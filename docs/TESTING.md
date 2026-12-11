@@ -38,5 +38,8 @@ Pixel 8. Skrypty używają jego współrzędnych dotyku.
   Przed uruchomieniem wskaż **Mobile network security** w podglądzie
   **Network & internet**.
 
-Scenariusz eksportu i odczytu bieżącego ekranu opisuje [MCP](MCP.md).
 Zrzuty i raporty z testów urządzeniowych zapisuj w ignorowanym `captures/`.
+
+Wydania sprawdza dodatkowo workflow [Release](../.github/workflows/release.yml):
+tag `vX.Y.Z` uruchamia `check`, `lintRelease` i `assembleRelease`, a wynik
+trafia do GitHub Releases. Opis procesu: [RELEASING](RELEASING.md).

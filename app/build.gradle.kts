@@ -18,6 +18,20 @@ android {
         versionName = "1.2.0"
     }
 
+    // Wydanie podpisuje CI, przekazując ścieżkę i hasła przez zmienne środowiskowe.
+    // Lokalny build bez tych zmiennych daje APK niepodpisany, jak dotychczas.
+    val releaseKeystore = System.getenv("DEVLENS_KEYSTORE_PATH")
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("DEVLENS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("DEVLENS_KEY_ALIAS")
+                keyPassword = System.getenv("DEVLENS_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -29,6 +43,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
