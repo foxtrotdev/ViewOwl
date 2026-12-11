@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens.feature.home"
+    namespace = "com.pc.viewowl.feature.home"
     compileSdk = 36
 
     defaultConfig {

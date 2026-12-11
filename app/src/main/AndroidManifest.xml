@@ -15,7 +15,7 @@
     </queries>
 
     <application
-        android:name=".DevLensApp"
+        android:name=".ViewOwlApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -23,7 +23,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.DevLens"
+        android:theme="@style/Theme.ViewOwl"
         android:usesCleartextTraffic="false">
 
         <activity

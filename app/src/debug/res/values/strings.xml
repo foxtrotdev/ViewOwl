@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DevLens DEBUG</string>
-    <string name="accessibility_service_label">DevLens DEBUG</string>
+    <string name="app_name">ViewOwl DEBUG</string>
+    <string name="accessibility_service_label">ViewOwl DEBUG</string>
 </resources>

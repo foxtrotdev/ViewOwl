@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens.feature.inspector"
+    namespace = "com.pc.viewowl.feature.inspector"
     compileSdk = 36
 
     defaultConfig {

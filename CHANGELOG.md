@@ -16,7 +16,7 @@ Poprawki
 
 Nowości
 
-• DevLens DEBUG udostępnia aktualny zrzut i drzewo elementów przez ADB na żądanie.
+• ViewOwl DEBUG udostępnia aktualny zrzut i drzewo elementów przez ADB na żądanie.
 
 Poprawki
 
@@ -33,6 +33,6 @@ Nowości
 
 Poprawki
 
-• Lupę można ukryć nad aplikacją i przywrócić w DevLens.
+• Lupę można ukryć nad aplikacją i przywrócić w ViewOwl.
 • Rozwijanie drzewa i wybór wiersza mają osobne pola dotyku.
-• DevLens DEBUG instaluje się obok wersji produkcyjnej.
+• ViewOwl DEBUG instaluje się obok wersji produkcyjnej.

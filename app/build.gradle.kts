@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens"
+    namespace = "com.pc.viewowl"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.pc.devlens"
+        applicationId = "com.pc.viewowl"
         minSdk = 26
         targetSdk = 36
         versionCode = 3
@@ -20,14 +20,14 @@ android {
 
     // Wydanie podpisuje CI, przekazując ścieżkę i hasła przez zmienne środowiskowe.
     // Lokalny build bez tych zmiennych daje APK niepodpisany, jak dotychczas.
-    val releaseKeystore = System.getenv("DEVLENS_KEYSTORE_PATH")
+    val releaseKeystore = System.getenv("VIEWOWL_KEYSTORE_PATH")
     if (releaseKeystore != null) {
         signingConfigs {
             create("release") {
                 storeFile = file(releaseKeystore)
-                storePassword = System.getenv("DEVLENS_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("DEVLENS_KEY_ALIAS")
-                keyPassword = System.getenv("DEVLENS_KEY_PASSWORD")
+                storePassword = System.getenv("VIEWOWL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("VIEWOWL_KEY_ALIAS")
+                keyPassword = System.getenv("VIEWOWL_KEY_PASSWORD")
             }
         }
     }

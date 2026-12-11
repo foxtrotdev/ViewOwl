@@ -1,1 +1,1 @@
-# DevLens does not enable minification yet.
+# ViewOwl does not enable minification yet.

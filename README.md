@@ -1,14 +1,15 @@
-# DevLens
+# ViewOwl
 
-**Lupa do aplikacji na Androidzie.** Dotknij dowolnego elementu na ekranie
-i zobacz, czym on naprawdę jest: jak nazywa się w kodzie, gdzie leży, jaki ma
-rozmiar i czy osoba korzystająca z TalkBack w ogóle go usłyszy.
+**See beyond the screen.** Lupa do aplikacji na Androidzie: dotknij dowolnego
+elementu na ekranie i zobacz, czym on naprawdę jest — jak nazywa się w kodzie,
+gdzie leży, jaki ma rozmiar i czy osoba korzystająca z TalkBack w ogóle go
+usłyszy.
 
 <p align="center">
   <img src="docs/images/phone.png" width="290"
-       alt="DevLens na telefonie: pomiar pionowego odstępu 53,3 dp między dwoma elementami Ustawień">
+       alt="ViewOwl na telefonie: pomiar pionowego odstępu 53,3 dp między dwoma elementami Ustawień">
   <img src="docs/images/tablet.png" width="540"
-       alt="DevLens na tablecie: podgląd ekranu po lewej, szczegóły wskazanego elementu po prawej">
+       alt="ViewOwl na tablecie: podgląd ekranu po lewej, szczegóły wskazanego elementu po prawej">
 </p>
 
 Działa lokalnie, na Twoim telefonie lub tablecie. Bez konta, bez chmury,
@@ -16,14 +17,14 @@ bez uprawnień root.
 
 ## W trzech zdaniach
 
-Aplikacja DevLens nakłada na ekran małą lupę. Dotknięcie lupy zamraża obraz
+Aplikacja ViewOwl nakłada na ekran małą lupę. Dotknięcie lupy zamraża obraz
 ekranu, a dotknięcie dowolnego elementu pokazuje jego szczegóły. Dzięki temu
 widzisz to, co normalnie jest ukryte przed użytkownikiem i widoczne tylko
 w narzędziach deweloperskich.
 
 ## Dla kogo
 
-| Jeśli jesteś… | DevLens da Ci… |
+| Jeśli jesteś… | ViewOwl da Ci… |
 | --- | --- |
 | **Osobą nietechniczną** — testerem, projektantem, właścicielem aplikacji | Odpowiedź na pytanie „dlaczego ten przycisk jest taki mały?” albo „czy tego da się w ogóle użyć z TalkBack?” — bez proszenia programisty o zrzuty ekranu. |
 | **Deweloperem Androida** | Rzeczywiste `viewId`, klasy widoków, bounds, marginesy i odstępy w dp, drzewo hierarchii oraz gotowy raport JSON/ZIP do zgłoszenia błędu. |
@@ -54,18 +55,18 @@ z Androidem 8.0 (API 26) albo nowszym.
    [Releases](../../releases) i otwórz go na urządzeniu. Android zapyta
    o zgodę na instalację z nieznanego źródła — to normalne przy aplikacjach
    spoza sklepu Play.
-2. **Otwórz DevLens.** Na ekranie startowym włącz **Floating lens**.
-3. **Włącz usługę dostępności.** DevLens otworzy właściwy ekran ustawień.
-   Wybierz **DevLens**, a potem **Włącz**. Na Androidzie 13+ system może
+2. **Otwórz ViewOwl.** Na ekranie startowym włącz **Floating lens**.
+3. **Włącz usługę dostępności.** ViewOwl otworzy właściwy ekran ustawień.
+   Wybierz **ViewOwl**, a potem **Włącz**. Na Androidzie 13+ system może
    najpierw poprosić o zgodę na „ograniczone ustawienia” w informacjach
    o aplikacji.
 4. **Wejdź w dowolną aplikację** i dotknij pływającej lupy.
 5. **Dotknij elementu na podglądzie.** Szczegóły pojawią się pod zrzutem,
    a na tablecie po prawej stronie.
 6. **Wróć do aplikacji** przyciskiem *Back to app*. Lupę wyłączysz znakiem
-   `×`, a przywrócisz przełącznikiem w DevLens.
+   `×`, a przywrócisz przełącznikiem w ViewOwl.
 
-> DevLens nie wymaga konta ani połączenia z internetem. Wszystko dzieje się
+> ViewOwl nie wymaga konta ani połączenia z internetem. Wszystko dzieje się
 > na urządzeniu.
 
 ## Przykłady użycia
@@ -96,16 +97,16 @@ w `app/build/outputs/apk/debug/app-debug.apk`. [Testy](docs/TESTING.md)
 
 | Wariant | `applicationId` | Nazwa | Kiedy |
 | --- | --- | --- | --- |
-| `debug` | `com.pc.devlens.debug` | DevLens DEBUG | Praca lokalna, instalacja obok wersji produkcyjnej |
-| `release` | `com.pc.devlens` | DevLens | Wydania |
+| `debug` | `com.pc.viewowl.debug` | ViewOwl DEBUG | Praca lokalna, instalacja obok wersji produkcyjnej |
+| `release` | `com.pc.viewowl` | ViewOwl | Wydania |
 
 Debug ma dodatkowo odbiornik ADB do wywoływania inspekcji z komputera:
 
 ```bash
-adb shell am broadcast -a com.pc.devlens.DEBUG_PICK \
-  -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver
-adb shell am broadcast -a com.pc.devlens.DEBUG_OPEN_REPORT \
-  -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver
+adb shell am broadcast -a com.pc.viewowl.DEBUG_PICK \
+  -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver
+adb shell am broadcast -a com.pc.viewowl.DEBUG_OPEN_REPORT \
+  -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver
 ```
 
 **Stos:** Kotlin 2.2, Jetpack Compose (Material 3), Hilt + KSP, MVVM +
@@ -136,15 +137,15 @@ Kierunki zależności i przepływ raportu opisuje
 
 ## Bezpieczeństwo i prywatność
 
-- DevLens przetwarza dane wyłącznie na urządzeniu i nie wysyła ich do sieci.
+- ViewOwl przetwarza dane wyłącznie na urządzeniu i nie wysyła ich do sieci.
 - `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków, uruchamiany dopiero
-  po dotknięciu lupy. DevLens nie zbiera danych w tle.
+  po dotknięciu lupy. ViewOwl nie zbiera danych w tle.
 - `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej aplikacji.
 - Zrzut ekranu jest opcjonalny i trafia do pamięci podręcznej aplikacji.
 - Eksport uruchamia systemowe okno udostępniania — sam wybierasz odbiorcę.
 - Repozytorium nie zawiera kluczy, keystore'ów ani plików `local.properties`.
 
-## Czego DevLens nie zrobi
+## Czego ViewOwl nie zrobi
 
 - Nie odczyta koloru tekstu, rozmiaru fontu ani nazw zasobów stringów
   z aplikacji trzecich — Android nie udostępnia ich przez accessibility.
@@ -163,7 +164,7 @@ Kierunki zależności i przepływ raportu opisuje
 - **dp** — niezależna od gęstości jednostka miary Androida. 48 dp to mniej
   więcej 48 „punktów” niezależnie od tego, czy ekran jest gęsty, czy nie.
 - **Hierarchia** — drzewo: ekran zawiera kontenery, a kontenery zawierają
-  elementy. DevLens pokazuje to drzewo dosłownie.
+  elementy. ViewOwl pokazuje to drzewo dosłownie.
 - **TalkBack** — czytnik ekranu Androida dla osób niewidomych i słabowidzących.
 
 ## Licencja

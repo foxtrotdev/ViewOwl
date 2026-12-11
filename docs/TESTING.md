@@ -1,4 +1,4 @@
-# Weryfikacja DevLens
+# Weryfikacja ViewOwl
 
 ## Testy i analiza statyczna
 
@@ -19,7 +19,7 @@ Ten sam zestaw uruchamia [Android CI](../.github/workflows/android.yml).
 
 ## Test na urządzeniu
 
-1. Zainstaluj **DevLens DEBUG** i włącz usługę dostępności.
+1. Zainstaluj **ViewOwl DEBUG** i włącz usługę dostępności.
 2. Otwórz Ustawienia Androida, dotknij lupy i wybierz element w dolnej
    części podglądu. Na telefonie powinny otworzyć się szczegóły. Na tablecie
    w poziomie powinny pojawić się po prawej.
@@ -28,7 +28,7 @@ Ten sam zestaw uruchamia [Android CI](../.github/workflows/android.yml).
    potem wybierz inny i sprawdź nowy wynik.
 4. W **Hierarchy** rozwiń gałąź i wybierz wiersz. Zaznaczenie powinno być
    widoczne na podglądzie. Użyj **Back to app**, żeby wrócić do Ustawień.
-5. Ukryj lupę przyciskiem **×**. Przywróć ją przełącznikiem w DevLens.
+5. Ukryj lupę przyciskiem **×**. Przywróć ją przełącznikiem w ViewOwl.
 
 W katalogu `docs/` są dodatkowe scenariusze ADB na dedykowanym emulatorze
 Pixel 8. Skrypty używają jego współrzędnych dotyku.

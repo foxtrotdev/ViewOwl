@@ -23,7 +23,7 @@ def rgb(hex_color):
 
 def check(screenshot):
     path = Path(__file__).resolve().parents[1] / "core/designsystem/src/main/res/values/colors.xml"
-    palette = {element.attrib["name"].removeprefix("devlens_"): rgb(element.text)
+    palette = {element.attrib["name"].removeprefix("viewowl_"): rgb(element.text)
                for element in ElementTree.parse(path).getroot().findall("color")}
 
     image = Image.open(screenshot).convert("RGB")
@@ -43,6 +43,6 @@ def check(screenshot):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Check the DevLens home screen captured on the portrait Pixel 8 emulator.")
+    parser = argparse.ArgumentParser(description="Check the ViewOwl home screen captured on the portrait Pixel 8 emulator.")
     parser.add_argument("screenshot", type=Path)
     check(parser.parse_args().screenshot)

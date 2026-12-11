@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens.core.inspection"
+    namespace = "com.pc.viewowl.core.inspection"
     compileSdk = 36
 
     defaultConfig {

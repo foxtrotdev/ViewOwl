@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="devlens_black">#000000</color>
-    <color name="devlens_navy">#14213D</color>
-    <color name="devlens_amber">#FCA311</color>
-    <color name="devlens_gray">#E5E5E5</color>
-    <color name="devlens_white">#FFFFFF</color>
+    <color name="viewowl_black">#000000</color>
+    <color name="viewowl_navy">#14213D</color>
+    <color name="viewowl_amber">#FCA311</color>
+    <color name="viewowl_gray">#E5E5E5</color>
+    <color name="viewowl_white">#FFFFFF</color>
 </resources>

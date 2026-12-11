@@ -1,6 +1,6 @@
-# Architektura DevLens
+# Architektura ViewOwl
 
-DevLens jest modularną aplikacją Android. Główna ścieżka używa pływającej
+ViewOwl jest modularną aplikacją Android. Główna ścieżka używa pływającej
 lupy i nakładki inspektora. Osobna aktywność służy do oglądania pełnego raportu.
 
 | Warstwa | Moduły | Odpowiedzialność |

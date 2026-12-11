@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens.core.data"
+    namespace = "com.pc.viewowl.core.data"
     compileSdk = 36
 
     defaultConfig {

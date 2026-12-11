@@ -47,14 +47,14 @@ jobs:
 
       - name: Require signing secrets
         env:
-          DEVLENS_KEYSTORE_BASE64: ${{ secrets.DEVLENS_KEYSTORE_BASE64 }}
-          DEVLENS_KEYSTORE_PASSWORD: ${{ secrets.DEVLENS_KEYSTORE_PASSWORD }}
-          DEVLENS_KEY_ALIAS: ${{ secrets.DEVLENS_KEY_ALIAS }}
-          DEVLENS_KEY_PASSWORD: ${{ secrets.DEVLENS_KEY_PASSWORD }}
+          VIEWOWL_KEYSTORE_BASE64: ${{ secrets.VIEWOWL_KEYSTORE_BASE64 }}
+          VIEWOWL_KEYSTORE_PASSWORD: ${{ secrets.VIEWOWL_KEYSTORE_PASSWORD }}
+          VIEWOWL_KEY_ALIAS: ${{ secrets.VIEWOWL_KEY_ALIAS }}
+          VIEWOWL_KEY_PASSWORD: ${{ secrets.VIEWOWL_KEY_PASSWORD }}
         run: |
           missing=0
-          for name in DEVLENS_KEYSTORE_BASE64 DEVLENS_KEYSTORE_PASSWORD \
-            DEVLENS_KEY_ALIAS DEVLENS_KEY_PASSWORD; do
+          for name in VIEWOWL_KEYSTORE_BASE64 VIEWOWL_KEYSTORE_PASSWORD \
+            VIEWOWL_KEY_ALIAS VIEWOWL_KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::Brak sekretu $name. Zobacz docs/RELEASING.md."
               missing=1
@@ -64,7 +64,7 @@ jobs:
 
       - name: Decode keystore
         env:
-          KEYSTORE: ${{ secrets.DEVLENS_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.VIEWOWL_KEYSTORE_BASE64 }}
         run: |
           umask 077
           printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.keystore"
@@ -72,20 +72,20 @@ jobs:
 
       - name: Build and test release
         env:
-          DEVLENS_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
-          DEVLENS_KEYSTORE_PASSWORD: ${{ secrets.DEVLENS_KEYSTORE_PASSWORD }}
-          DEVLENS_KEY_ALIAS: ${{ secrets.DEVLENS_KEY_ALIAS }}
-          DEVLENS_KEY_PASSWORD: ${{ secrets.DEVLENS_KEY_PASSWORD }}
+          VIEWOWL_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          VIEWOWL_KEYSTORE_PASSWORD: ${{ secrets.VIEWOWL_KEYSTORE_PASSWORD }}
+          VIEWOWL_KEY_ALIAS: ${{ secrets.VIEWOWL_KEY_ALIAS }}
+          VIEWOWL_KEY_PASSWORD: ${{ secrets.VIEWOWL_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon check :app:lintRelease :app:assembleRelease
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/devlens-${TAG#v}.apk"
-          (cd dist && sha256sum "devlens-${TAG#v}.apk" > SHA256SUMS)
+          cp app/build/outputs/apk/release/app-release.apk "dist/viewowl-${TAG#v}.apk"
+          (cd dist && sha256sum "viewowl-${TAG#v}.apk" > SHA256SUMS)
 
       - name: Verify APK signature
         run: |
           apksigner="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
-          "$apksigner" verify --print-certs "dist/devlens-${TAG#v}.apk" | head -5
+          "$apksigner" verify --print-certs "dist/viewowl-${TAG#v}.apk" | head -5
 
       - name: Extract release notes
         run: |
@@ -105,7 +105,7 @@ jobs:
           flags=""
           case "$TAG" in *-*) flags="--prerelease" ;; esac
           gh release create "$TAG" \
-            "dist/devlens-${TAG#v}.apk" dist/SHA256SUMS \
-            --title "DevLens ${TAG#v}" \
+            "dist/viewowl-${TAG#v}.apk" dist/SHA256SUMS \
+            --title "ViewOwl ${TAG#v}" \
             --notes-file release-notes.md \
             $flags

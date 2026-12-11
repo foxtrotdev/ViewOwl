@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-serial=${1:?Pass the serial of the dedicated DevLens phone emulator.}
+serial=${1:?Pass the serial of the dedicated ViewOwl phone emulator.}
 evidence=${2:?Pass an evidence directory.}
 [[ $serial == emulator-* ]]
 mkdir -p "$evidence"
 
 device() { adb -s "$serial" "$@"; }
 dump() {
-    device shell uiautomator dump /sdcard/devlens-ui.xml >/dev/null
-    device exec-out cat /sdcard/devlens-ui.xml >"$evidence/$1.xml"
+    device shell uiautomator dump /sdcard/viewowl-ui.xml >/dev/null
+    device exec-out cat /sdcard/viewowl-ui.xml >"$evidence/$1.xml"
 }
 value() { xmllint --xpath "string($2)" "$evidence/$1.xml"; }
 bounds() { tr -cs '0-9' ' ' <<<"$1" | xargs; }
@@ -25,9 +25,9 @@ rows() {
 }
 
 # On the Pixel 8, select Mobile network security in the Settings preview first.
-device shell am start -W -n com.pc.devlens.debug/com.pc.devlens.MainActivity >/dev/null
-device shell am broadcast --receiver-foreground -a com.pc.devlens.DEBUG_OPEN_REPORT \
-    -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver >/dev/null
+device shell am start -W -n com.pc.viewowl.debug/com.pc.viewowl.MainActivity >/dev/null
+device shell am broadcast --receiver-foreground -a com.pc.viewowl.DEBUG_OPEN_REPORT \
+    -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver >/dev/null
 dump report
 tap "$(value report '(//*[translate(@text,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")="HIERARCHY"])[1]/@bounds')"
 dump open

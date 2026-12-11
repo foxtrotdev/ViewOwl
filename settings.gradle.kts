@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DevLens"
+rootProject.name = "ViewOwl"
 
 include(":app")
 include(":core:model")

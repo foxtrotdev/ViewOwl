@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.devlens.service"
+    namespace = "com.pc.viewowl.service"
     compileSdk = 36
 
     defaultConfig {
