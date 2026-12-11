@@ -1,7 +1,11 @@
 # ViewOwl
 
-**See beyond the screen.** ViewOwl is an interface inspector for Android. Tap an
-element to see its view class, position, size, and accessibility details.
+Inspect Android interfaces directly on a phone or tablet. Open the floating
+lens over another app, tap a button or label, and see its bounds, text and
+accessibility details.
+
+To explore the same screen with an AI assistant on your computer, share a
+capture ZIP with the companion [ViewOwl MCP server](https://github.com/foxtrotdev/viewowl-mcp).
 
 [![Android CI](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml/badge.svg)](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-FCA311)](LICENSE)
@@ -55,7 +59,7 @@ inspector exposes the view structure and properties Android makes available.
 | **Strings** | Runtime text, view IDs, duplicates, and text lengths | Find inconsistent labels or text that may be too long |
 | **Lint** | Offline checks for small touch targets, missing labels, duplicate IDs, and off-screen elements | Find potential accessibility and layout issues on the device |
 | **Measure** | Horizontal and vertical gaps, plus left/right/top/bottom edge offsets between two elements, in dp | Check whether a gap is 8 dp or 12 dp, and see which edges are aligned |
-| **Export** | JSON, a PNG screenshot, or a ZIP with both | Attach evidence to a bug report |
+| **Export** | JSON report, optional PNG screenshot, or capture ZIP | Attach evidence to a bug report |
 | **Updates** | A check for newer versions on GitHub Releases, plus download and installation | Update ViewOwl from within the app |
 | **About** | Version, the MIT licence and third-party credits | Meet licence terms and show the source |
 
