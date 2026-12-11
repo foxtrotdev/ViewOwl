@@ -101,6 +101,17 @@ class HomeScreenTest {
     }
 
     @Test
+    fun showsMitLicenceFromAboutSection() {
+        show(HomeUiState(currentVersion = "1.3.0"))
+
+        scrollTo("Licenses")
+        compose.onNodeWithText("Licenses").performClick()
+
+        compose.onNodeWithText("Permission is hereby granted", substring = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun reportsAccessibilityState() {
         show(HomeUiState(accessibilityEnabled = false))
 

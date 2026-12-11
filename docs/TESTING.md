@@ -55,9 +55,10 @@ directory.
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Six Compose tests render the home screen with fixed state (no network) and
+Seven Compose tests render the home screen with fixed state (no network) and
 check the update card: available version, download progress, install action,
-failure with retry, GitHub link, and the accessibility status pill.
+failure with retry, GitHub link, the accessibility status pill, and the MIT
+licence dialog in the About section.
 
 `ANDROID_SERIAL` picks the device when more than one is attached. The tests
 use Espresso 3.7 and scroll the lazy list before asserting, because Compose

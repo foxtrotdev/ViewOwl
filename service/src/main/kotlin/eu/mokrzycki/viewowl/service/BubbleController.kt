@@ -14,6 +14,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import eu.mokrzycki.viewowl.core.data.SettingsRepository
 import eu.mokrzycki.viewowl.core.designsystem.R as DesignSystemR
+import eu.mokrzycki.viewowl.service.bubble.BubbleGeometry
+import eu.mokrzycki.viewowl.service.bubble.BubblePosition
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -122,14 +124,22 @@ class BubbleController(
     }
 
     private fun buildParams(): WindowManager.LayoutParams {
-        val position = settings.bubblePosition()
+        val saved = settings.bubblePosition()
         val metrics = service.resources.displayMetrics
-        val defaultX = dp(16)
-        val defaultY = (metrics.heightPixels * 0.28f).roundToInt()
-        val x = (if (position.x == 0 && position.y == 0) defaultX else position.x)
-            .coerceIn(0, (metrics.widthPixels - dp(DOCK_WIDTH)).coerceAtLeast(0))
-        val y = (if (position.x == 0 && position.y == 0) defaultY else position.y)
-            .coerceIn(0, (metrics.heightPixels - dp(BUTTON_SIZE)).coerceAtLeast(0))
+        val maxX = metrics.widthPixels - dp(DOCK_WIDTH)
+        val maxY = metrics.heightPixels - dp(BUTTON_SIZE)
+        val position = BubbleGeometry.clamp(
+            BubbleGeometry.initial(
+                savedX = saved.x,
+                savedY = saved.y,
+                defaultX = dp(16),
+                defaultY = (metrics.heightPixels * 0.28f).roundToInt(),
+            ),
+            maxX = maxX,
+            maxY = maxY,
+        )
+        val x = position.x
+        val y = position.y
 
         return WindowManager.LayoutParams(
             dp(DOCK_WIDTH),
@@ -175,10 +185,15 @@ class BubbleController(
                     if (!dragging && (abs(dx) > slop || abs(dy) > slop)) dragging = true
                     if (dragging) {
                         val metrics = service.resources.displayMetrics
-                        layout.x = (startX + dx).roundToInt()
-                            .coerceIn(0, (metrics.widthPixels - dp(DOCK_WIDTH)).coerceAtLeast(0))
-                        layout.y = (startY + dy).roundToInt()
-                            .coerceIn(0, (metrics.heightPixels - dp(BUTTON_SIZE)).coerceAtLeast(0))
+                        val moved = BubbleGeometry.drag(
+                            start = BubblePosition(startX, startY),
+                            dx = dx,
+                            dy = dy,
+                            maxX = metrics.widthPixels - dp(DOCK_WIDTH),
+                            maxY = metrics.heightPixels - dp(BUTTON_SIZE),
+                        )
+                        layout.x = moved.x
+                        layout.y = moved.y
                         view?.let { dock -> runCatching { windowManager.updateViewLayout(dock, layout) } }
                     }
                 }

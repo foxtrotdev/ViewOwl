@@ -159,20 +159,12 @@ class GitHubUpdateRepository @Inject constructor(
 
     private fun matchesInstalledSigner(file: File): Boolean {
         val installed = signerDigests(
-            context.packageManager.getPackageInfo(context.packageName, signerFlags()),
+            context.packageManager.getPackageInfo(context.packageName, SignerFlags.forSdk(Build.VERSION.SDK_INT)),
         )
-        val candidate = context.packageManager.getPackageArchiveInfo(file.absolutePath, signerFlags())
+        val candidate = context.packageManager.getPackageArchiveInfo(file.absolutePath, SignerFlags.forSdk(Build.VERSION.SDK_INT))
             ?: return false
         val downloaded = signerDigests(candidate)
         return installed.isNotEmpty() && installed == downloaded
-    }
-
-    @Suppress("DEPRECATION")
-    private fun signerFlags(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        PackageManager.GET_SIGNING_CERTIFICATES
-    } else {
-        @Suppress("DEPRECATION")
-        PackageManager.GET_SIGNATURES
     }
 
     @Suppress("DEPRECATION")

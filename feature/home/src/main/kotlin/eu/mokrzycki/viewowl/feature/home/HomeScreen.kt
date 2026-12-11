@@ -209,6 +209,10 @@ fun HomeScreen(
             }
 
             item {
+                AboutSection(version = state.currentVersion, onOpenGithub = onOpenGithub)
+            }
+
+            item {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                     Text(
                         text = "No billing • No trial • No tracking",
