@@ -58,6 +58,7 @@ fun InspectorOverlayContent(
     var selectedUid by remember(snapshot) { mutableStateOf<Int?>(null) }
     var tab by remember { mutableStateOf(InspectorTab.ELEMENT) }
     var fullPreview by remember { mutableStateOf(true) }
+    var measurement by remember(snapshot) { mutableStateOf<MeasurementSelection?>(null) }
     val selected = snapshot.findNode(selectedUid)
     val parent = snapshot.findNode(selected?.parentUid)
     val context = LocalContext.current
@@ -76,12 +77,21 @@ fun InspectorOverlayContent(
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 val sideBySide = maxWidth >= 640.dp && maxWidth > maxHeight
                 val preview: @Composable (Modifier) -> Unit = { modifier ->
-                    AppPreview(snapshot, selected, parent, { select(it, true) }, modifier)
+                    AppPreview(
+                        snapshot = snapshot,
+                        selected = selected,
+                        parent = parent,
+                        onPick = { select(it, true) },
+                        measurement = measurement,
+                        onMeasurementChange = { measurement = it },
+                        modifier = modifier,
+                    )
                 }
                 val panel: @Composable (Modifier) -> Unit = { modifier ->
                     InspectorPanel(
                         snapshot = snapshot,
                         selected = selected,
+                        measuring = measurement != null,
                         tab = tab,
                         onTabSelected = { tab = it },
                         onSelect = ::select,
@@ -172,6 +182,7 @@ private fun InspectorToolbar(
 private fun InspectorPanel(
     snapshot: InspectionSnapshot,
     selected: NodeSnapshot?,
+    measuring: Boolean,
     tab: InspectorTab,
     onTabSelected: (InspectorTab) -> Unit,
     onSelect: (Int, Boolean) -> Unit,
@@ -205,7 +216,12 @@ private fun InspectorPanel(
         Box(Modifier.weight(1f)) {
             when (tab) {
                 InspectorTab.APP -> AppPage(snapshot, onOpenAppInfo, onUninstall, onCopyPackage)
-                InspectorTab.ELEMENT -> ElementPage(snapshot, selected, { uid -> uid?.let { onSelect(it, false) } })
+                InspectorTab.ELEMENT -> ElementPage(
+                    snapshot = snapshot,
+                    node = selected,
+                    onSelect = { uid -> uid?.let { onSelect(it, false) } },
+                    selectionHint = "Choose Done in the preview to inspect an element.".takeIf { measuring },
+                )
                 InspectorTab.HIERARCHY -> HierarchyPage(snapshot, selected?.uid, { onSelect(it, false) })
                 InspectorTab.LAYOUT -> LayoutPage(snapshot, selected, { onSelect(it, false) })
                 InspectorTab.STRINGS -> StringsPage(snapshot, { onSelect(it, false) })

@@ -28,7 +28,7 @@ class AndroidDeviceInfoProvider @Inject constructor(
             model = Build.MODEL.orEmpty(),
             androidRelease = Build.VERSION.RELEASE.orEmpty(),
             sdkInt = Build.VERSION.SDK_INT,
-            density = metrics.density.coerceAtLeast(1f),
+            density = metrics.density,
             widthPx = width,
             heightPx = height,
             locale = Locale.getDefault().toLanguageTag(),

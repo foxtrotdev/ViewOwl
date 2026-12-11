@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import com.pc.devlens.core.model.IntRect
+import com.pc.devlens.core.model.pixelsToDp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -11,7 +12,7 @@ import java.util.Locale
 internal fun IntRect.toReadable(): String = "L $left  T $top  R $right  B $bottom"
 
 internal fun dp(value: Int, density: Float): String =
-    "%.1f dp".format(value / density.coerceAtLeast(1f))
+    "%.1f dp".format(pixelsToDp(value, density))
 
 internal fun formatTimestamp(timestamp: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(timestamp))

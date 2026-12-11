@@ -6,7 +6,9 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +50,8 @@ internal fun AppPreview(
     selected: NodeSnapshot?,
     parent: NodeSnapshot?,
     onPick: (Int) -> Unit,
+    measurement: MeasurementSelection?,
+    onMeasurementChange: (MeasurementSelection?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val image by produceState<ImageBitmap?>(initialValue = null, snapshot.screenshotPath) {
@@ -55,7 +59,9 @@ internal fun AppPreview(
             snapshot.screenshotPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() }
         }
     }
-    val pick by rememberUpdatedState(onPick)
+    val pick by rememberUpdatedState<(NodeSnapshot) -> Unit> { node ->
+        if (measurement == null) onPick(node.uid) else onMeasurementChange(measurement.pick(node))
+    }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var magnifiedFrame by remember(snapshot) { mutableStateOf<PreviewFrame?>(null) }
     val fit = remember(snapshot, viewport) {
@@ -80,6 +86,8 @@ internal fun AppPreview(
                 Text("App preview", style = MaterialTheme.typography.titleSmall)
                 Text(
                     text = when {
+                        measurement != null && magnified -> "Drag to move"
+                        measurement != null -> "Tap again to deselect"
                         magnified -> "Drag to move · Tap to inspect"
                         image != null -> "Tap an element to inspect"
                         else -> "Tap a box to inspect"
@@ -89,18 +97,28 @@ internal fun AppPreview(
                 )
             }
             TextButton(
+                onClick = { onMeasurementChange(if (measurement == null) MeasurementSelection() else null) },
+            ) {
+                Text(if (measurement == null) "Measure" else "Done")
+            }
+            TextButton(
                 enabled = !fit.bounds.isEmpty,
                 onClick = {
+                    val anchor = measurement?.second ?: measurement?.first ?: selected
                     magnifiedFrame = if (magnified) null else fit.magnify(
                         paneWidth = viewport.width,
                         paneHeight = viewport.height,
                         factor = 2.5f,
-                        anchor = selected?.bounds?.let { PreviewFrame.ScreenPoint(it.centerX, it.centerY) },
+                        anchor = anchor?.bounds?.let { PreviewFrame.ScreenPoint(it.centerX, it.centerY) },
                     )
                 },
             ) {
                 Text(if (magnified) "Fit screen" else "Zoom in")
             }
+        }
+        if (measurement != null) {
+            MeasurementBar(measurement, snapshot.device.density) { onMeasurementChange(MeasurementSelection()) }
+            Spacer(Modifier.height(8.dp))
         }
         Canvas(
             Modifier.weight(1f).fillMaxWidth().clipToBounds()
@@ -113,7 +131,7 @@ internal fun AppPreview(
                 .pointerInput(snapshot) {
                     detectTapGestures { point ->
                         val screenPoint = currentFrame.screenPoint(point.x, point.y) ?: return@detectTapGestures
-                        HitTester.findNodeAt(snapshot, screenPoint.x, screenPoint.y)?.let { pick(it.uid) }
+                        HitTester.findNodeAt(snapshot, screenPoint.x, screenPoint.y)?.let(pick)
                     }
                 }
                 .pointerInput(magnified) {
@@ -140,17 +158,38 @@ internal fun AppPreview(
                         filterQuality = FilterQuality.Medium,
                     )
                 }
-                parent?.let {
-                    drawNode(frame, it, Color.Black, 2.dp.toPx())
-                    drawNode(frame, it, secondary, 1.dp.toPx())
-                }
-                selected?.let {
-                    drawNode(frame, it, Color.Black, 4.dp.toPx())
-                    drawNode(frame, it, primary, 2.dp.toPx(), alpha = 0.18f)
+                if (measurement == null) {
+                    parent?.let {
+                        drawNode(frame, it, Color.Black, 2.dp.toPx())
+                        drawNode(frame, it, secondary, 1.dp.toPx())
+                    }
+                    selected?.let {
+                        drawNode(frame, it, Color.Black, 4.dp.toPx())
+                        drawNode(frame, it, primary, 2.dp.toPx(), alpha = 0.18f)
+                    }
+                } else {
+                    drawMeasurement(frame, measurement, primary)
                 }
             }
         }
     }
+}
+
+private fun DrawScope.drawMeasurement(
+    frame: PreviewFrame,
+    selection: MeasurementSelection,
+    primary: Color,
+) {
+    listOfNotNull(selection.first, selection.second).forEach {
+        drawNode(frame, it, Color.Black, 4.dp.toPx())
+        drawNode(frame, it, primary, 2.dp.toPx())
+    }
+    val gap = selection.gap ?: return
+    if (gap.horizontalPx == 0 && gap.verticalPx == 0) return
+    val from = Offset(frame.bounds.left + gap.fromX * frame.scaleX, frame.bounds.top + gap.fromY * frame.scaleY)
+    val to = Offset(frame.bounds.left + gap.toX * frame.scaleX, frame.bounds.top + gap.toY * frame.scaleY)
+    drawLine(Color.Black, from, to, strokeWidth = 4.dp.toPx())
+    drawLine(primary, from, to, strokeWidth = 2.dp.toPx())
 }
 
 private fun DrawScope.drawNode(

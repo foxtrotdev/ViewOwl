@@ -35,12 +35,13 @@ fun ElementPage(
     node: NodeSnapshot?,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
+    selectionHint: String? = null,
 ) {
     val context = LocalContext.current
     if (node == null) {
         EmptyState(
             title = "No element selected",
-            message = "Tap an element on the screen to inspect it.",
+            message = selectionHint ?: "Tap an element on the screen to inspect it.",
             modifier = modifier,
         )
         return
