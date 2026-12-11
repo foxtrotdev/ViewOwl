@@ -1,124 +1,42 @@
-# Testy i dowody
+# Weryfikacja DevLens
 
-## Automatyczne
+## Testy i analiza statyczna
 
-```bash
-./gradlew test detekt lintDebug :app:assembleDebug
+```sh
+./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
 ```
 
-Wynik: `BUILD SUCCESSFUL`.
+Polecenie uruchamia testy JVM, Detekt i analizę Android Lint dla debug oraz
+aplikacji release. APK debug jest w `app/build/outputs/apk/debug/`.
+Ten sam zestaw uruchamia [Android CI](../.github/workflows/android.yml).
 
-- `:core:model:test` — 17 testów JVM: hit-test, lint, layout inference, IntRect.
-- `detekt` — 0 zgłoszeń na wszystkich modułach.
-- `lintDebug` — `No issues found` (0 błędów i 0 ostrzeżeń).
-- Detekt config: `config/detekt/detekt.yml`.
-- Raporty: `**/build/reports/detekt/detekt.xml`,
-  `app/build/reports/lint-results-debug.html`.
+- `:core:model` sprawdza między innymi hit-test, geometrię podglądu, pomiar
+  odstępów, reguły dostępności i zgodność kolejnych odczytów ekranu.
+- `:core:inspection` sprawdza strukturę eksportu ZIP, zgodność PNG oraz
+  ponowny zapis raportu bez obrazu.
+- Detekt używa `config/detekt/detekt.yml`. Raporty analiz są w
+  katalogach `build/reports` modułów.
 
-## Overlay na urządzeniu
+## Test na urządzeniu
 
-Urządzenie: Samsung SM-S938B, Android 16 (API 36), 1080x2340, density 450.
-Build debug, usługa dostępności włączona przez ADB.
+1. Zainstaluj **DevLens DEBUG** i włącz usługę dostępności.
+2. Otwórz Ustawienia Androida, dotknij lupy i wybierz element w dolnej
+   części podglądu. Na telefonie powinny otworzyć się szczegóły. Na tablecie
+   w poziomie powinny pojawić się po prawej.
+3. Wybierz **Measure**. Zaznacz dwa elementy, powiększ podgląd i sprawdź,
+   czy wynik w dp się zachował. Dotknij ponownie jednego z elementów, a
+   potem wybierz inny i sprawdź nowy wynik.
+4. W **Hierarchy** rozwiń gałąź i wybierz wiersz. Zaznaczenie powinno być
+   widoczne na podglądzie. Użyj **Back to app**, żeby wrócić do Ustawień.
+5. Ukryj lupę przyciskiem **×**. Przywróć ją przełącznikiem w DevLens.
 
-Sprawdzone:
+W katalogu `docs/` są dodatkowe scenariusze ADB na dedykowanym emulatorze
+Pixel 8. Skrypty używają jego współrzędnych dotyku.
 
-- [x] Overlay otwiera się nad Ustawieniami; focus pozostaje na
-  `com.android.settings` (brak przejścia do aktywności DevLens).
-- [x] Tap w „Ustawienia” podświetla
-  `TextView #collapsing_appbar_extended_title`; panel Element pokazuje dane.
-- [x] Hierarchy: klik w `FrameLayout sesl_floating_toolbar_layout` przenosi
-  podświetlenie na screenshot (ten sam overlay).
-- [x] Panel zwijany/rozwijany z górnego paska; po zwinięciu widać cały ekran.
-- [x] „Pick” niszczy overlay, robi nowy screenshot i otwiera nowy overlay.
-- [x] „Close” zamyka overlay; Ustawienia zostają na wierzchu.
-- [x] Layout: visual map pokazuje screenshot i prostokąty bez zielonej powłoki.
-- [x] Strings: 21 wartości, 20 unikalnych, duplikaty.
-- [x] Lint: 17 warningów, 0 błędów na Ustawieniach.
-- [x] Copy JSON: 648 502 znaki, log `JSON copied`.
-- [x] Share JSON: plik `devlens-report.json`, chooser
-  `com.android.intentresolver`, brak `TransactionTooLargeException`.
-- [x] Brak crashy w `logcat` (`FATAL EXCEPTION`).
+- `test-preview-lens.sh` sprawdza ukrycie i przywrócenie lupy.
+- `test-hierarchy-touch.sh` sprawdza oddzielne obszary wyboru i rozwijania.
+  Przed uruchomieniem wskaż **Mobile network security** w podglądzie
+  **Network & internet**.
 
-## S21 FE (SM-G990B, Android 16, API 36)
-
-- [x] Instalacja, start, usługa dostępności, bubble.
-- [x] Overlay nad launcherem: 84 węzły; tap Chrome → highlight + Element.
-- [x] Zakładki panelu (realne bounds: panel 936–2340, taby 1116–1260).
-- [x] Hierarchy: rozwinięte 20 wierszy; tap w wiersz wybiera węzeł.
-- [x] Bubble nie jest wypalony w screenshocie (160 ms po hide).
-- [x] Edge Panel odfiltrowany (mikro-okno < 3% ekranu).
-- [x] Ustawienia → Opcje programisty: `root=null`, brak drzewa; brak crasha.
-- [x] Po reinstallu czyszczenie przez force-stop + re-enable usługi.
-
-## Nie sprawdzono jeszcze
-
-- [ ] „App info” / „Uninstall” z panelu (kod zamyka overlay przed intentem).
-- [ ] „Save JSON” w opcjonalnym pełnym raporcie.
-- [ ] Bubble po zamknięciu overlayu przy `bubble_enabled=true` na S21.
-- [ ] Tablet / dark mode / obrót.
-- [ ] Ekrany systemowe z `root=null` (wymagałyby fallbacku Assist API).
-
-## Stary tryb pełnego raportu
-
-`InspectorActivity` nadal istnieje jako opcjonalny statyczny raport (Home →
-„Open full report”). Zapewnia zapis JSON. Główna inspekcja odbywa się w overlayu.
-
-## Regresja podglądu na emulatorach API 36
-
-Dowody znajdują się lokalnie w `captures/preview-2026-12-10/`. Oba AVD
-działały w osobnych widocznych oknach. Na obu współistniały pakiety
-`com.pc.devlens` i `com.pc.devlens.debug`.
-
-- **Pixel 8, pion** — z Ustawień otwórz *Network & internet* i dotknij lupy.
-  W pełnym podglądzie wybierz *Mobile network security* z samego dołu.
-  Analizator pokazuje nazwę i `android:id/title`, a podgląd pokazuje zaznaczenie.
-  **Full preview** zachowuje zaznaczenie. **Back to app** wraca do Ustawień,
-  gdzie dotknięcie *VPN* otwiera ekran VPN. Dowody `final-phone-*.png`.
-- **Pixel Tablet, poziom** — na głównym ekranie Ustawień dotknij lupy.
-  W lewym podglądzie wybierz *Display & touch* z dolnego wiersza i sprawdź nazwę
-  oraz `android:id/title` po prawej. **Hierarchy** zachowuje wybór, a **Capture again**
-  pobiera nowy zrzut. Obrót do pionu i z powrotem przelicza układ i pobiera zrzut
-  w bieżącej orientacji. Dowody `final-tablet-*.png`.
-- **Lupa** — po zainstalowaniu i włączeniu usługi debug uruchom na dedykowanym
-  Pixelu 8 z domyślną pozycją lupy
-  `rtk bash docs/test-preview-lens.sh <serial> <katalog-dowodów>`.
-  Test przełącza `×` nad Ustawieniami, sprawdza stan przełącznika w DevLens
-  i przywraca lupę. Oczekiwany kod 0. Poprzedni APK zwrócił 1,
-  a aktualny 0 w `final-lens-regression.log`.
-- **Geometria podglądu** — `rtk ./gradlew :core:model:test` sprawdza wybór
-  dolnego elementu, proporcje, marginesy i ostatni piksel zrzutu.
-
-## Regresja celów dotykowych
-
-- **Pixel 8** — w Ustawieniach otwórz *Network & internet* i uruchom lupę.
-  Wybierz **Zoom in**, przesuń obraz do dołu i dotknij *Mobile network security*.
-  Szczegóły pokazują właściwy tekst i identyfikator `android:id/title`.
-- **Hierarchy** — po wskazaniu powyższego elementu uruchom
-  `rtk bash docs/test-hierarchy-touch.sh <serial> <katalog-dowodów>`.
-  Test na pełnym raporcie sprawdza pokazanie wskazanego wiersza, cel 48 dp,
-  zwinięcie, zaznaczenie etykietą i ponowne rozwinięcie.
-- **Pixel Tablet w poziomie** — w podglądzie głównego ekranu Ustawień
-  wybierz *Display & touch*. W **Hierarchy** użyj chevronu i sprawdź stan
-  przed i po przełączeniu. Powiększ podgląd, przeciągnij go i wybierz
-  podpis *Do Not Disturb, Bedtime* pod *Modes*. **Fit screen** przywraca
-  cały obraz i zachowuje zaznaczenie.
-
-Zrzuty i logi znajdują się w `captures/inspector-touch/`.
-
-## Paleta i czytelność
-
-Zapisz zrzut ekranu głównego DevLens w pionie na Pixelu 8 i uruchom
-`rtk python3 docs/check-palette.py <zrzut.png>` z dostępnym Pillow.
-Test sprawdza kolory na obrazie, kontrast tekstu oraz jasne ikony paska systemowego.
-Zrzuty i pomiary z bieżącej palety są w `captures/palette/`.
-
-## Komendy pomocnicze
-
-```bash
-adb shell settings put secure enabled_accessibility_services \
-  com.pc.devlens.debug/com.pc.devlens.service.InspectorAccessibilityService
-adb shell settings put secure accessibility_enabled 1
-adb shell dumpsys accessibility | grep -E 'DevLens|Enabled services'
-adb logcat -s DevLens
-adb shell uiautomator dump /sdcard/window.xml
-```
+Scenariusz eksportu i odczytu bieżącego ekranu opisuje [MCP](MCP.md).
+Zrzuty i raporty z testów urządzeniowych zapisuj w ignorowanym `captures/`.

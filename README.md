@@ -17,6 +17,8 @@ i odczytać jego właściwości, położenie oraz miejsce w hierarchii.
   elementy poza ekranem i inne.
 - **Podgląd aplikacji** — cały zrzut mieści się w podglądzie, a tap pokazuje
   szczegóły elementu. Na poziomym tablecie podgląd jest po lewej, a analizator po prawej.
+- **Measure** — odstęp między dwiema krawędziami w dp. Ponowne dotknięcie
+  wybranego elementu odznacza go, a **Reset** czyści parę.
 - **Eksport JSON** — kopiowanie i udostępnianie jako plik; pełny raport ma
   dodatkowo zapis do pliku.
 - **Screenshot** — przez `AccessibilityService.takeScreenshot` (Android 11+).
@@ -40,18 +42,20 @@ i odczytać jego właściwości, położenie oraz miejsce w hierarchii.
   (Java bridge dla Android-only `ViewTree*`).
 - Android Lint i Detekt włączone dla wszystkich modułów.
 - Testy JVM dla logiki domenowej (`:core:model`).
+- Kierunki zależności i przepływ raportu opisuje [architektura](docs/ARCHITECTURE.md).
 
 ## Build
 
-Wymagania: JDK 17+, Android SDK z `compileSdk 36`, `local.properties` z
-`sdk.dir=...`.
+Potrzebujesz JDK 17 oraz Android SDK z platformą 36 i Build Tools 35.0.0.
+Ścieżkę SDK ustaw przez `ANDROID_HOME` albo prywatny plik `local.properties`.
 
 ```bash
-./gradlew :app:assembleDebug
-./gradlew test detekt lintDebug
+./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+Polecenie uruchamia testy JVM, Detekt i Android Lint oraz buduje debug APK
+w `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions wykonuje tę
+samą kontrolę. [Testy](docs/TESTING.md)
 
 ## Instalacja i pierwsze uruchomienie
 
@@ -79,6 +83,8 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 - **More → Copy JSON** kopiuje raport, a **Share JSON** wysyła plik
   `devlens-report.json` przez `FileProvider`.
 - **More → Share capture (ZIP)** udostępnia raport i obraz z tego samego przechwycenia.
+- Opcjonalny [lokalny MCP](docs/MCP.md) odczytuje ZIP lub pobiera bieżący ekran
+  z DevLens DEBUG przez ADB. Jego kod znajduje się w osobnym repozytorium.
 - **App info**, **Uninstall** i **Share** zamykają overlay przed otwarciem
   systemowego ekranu, żeby nie zasłaniać go warstwą accessibility.
 
