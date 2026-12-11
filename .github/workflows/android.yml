@@ -32,6 +32,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@7ca78c16c887dc6c5f36fd6d0cb0f5c23d940e69 # v6
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
 
@@ -68,7 +71,9 @@ jobs:
           base="https://github.com/gitleaks/gitleaks/releases/download/v$version"
           curl -sSfL -o gitleaks.tar.gz "$base/gitleaks_${version}_linux_x64.tar.gz"
           curl -sSfL -o gitleaks_checksums.txt "$base/gitleaks_${version}_checksums.txt"
-          grep " gitleaks_${version}_linux_x64.tar.gz$" gitleaks_checksums.txt | sha256sum -c -
+          checksum="$(grep " gitleaks_${version}_linux_x64.tar.gz$" gitleaks_checksums.txt | cut -d' ' -f1)"
+          test -n "$checksum"
+          echo "$checksum  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
 
       - name: Scan full history for secrets
