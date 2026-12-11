@@ -1,9 +1,13 @@
 package eu.mokrzycki.viewowl.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +27,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.components.SectionCard
 import eu.mokrzycki.viewowl.core.designsystem.components.StatusPill
@@ -57,29 +61,7 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "ViewOwl",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        StatusPill(
-                            text = if (state.accessibilityEnabled) "ACCESSIBILITY ON" else "ACCESSIBILITY OFF",
-                            active = state.accessibilityEnabled,
-                        )
-                    }
-                },
-                actions = {
-                    TextButton(onClick = onRefresh) { Text("Refresh") }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
+            HomeHeader(state = state, onRefresh = onRefresh)
         },
     ) { innerPadding ->
         LazyColumn(
@@ -227,6 +209,46 @@ fun HomeScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Header that grows with the system font size. The fixed-height TopAppBar
+ * clipped its title and status pill at a 2.0x font scale.
+ */
+@Composable
+private fun HomeHeader(
+    state: HomeUiState,
+    onRefresh: () -> Unit,
+) {
+    val compact = LocalDensity.current.fontScale >= 1.5f
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "ViewOwl",
+            style = MaterialTheme.typography.titleLarge,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (!compact) {
+            Spacer(Modifier.width(8.dp))
+            StatusPill(
+                text = if (state.accessibilityEnabled) "ACCESSIBILITY ON" else "ACCESSIBILITY OFF",
+                active = state.accessibilityEnabled,
+            )
+        }
+        TextButton(onClick = onRefresh) {
+            Text("Refresh", maxLines = 1)
         }
     }
 }
