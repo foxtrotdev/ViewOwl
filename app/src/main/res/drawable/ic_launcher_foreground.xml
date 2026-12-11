@@ -4,72 +4,49 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Corner brackets keep the "viewfinder" idea from the wordmark. -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M31,41 L31,31 L41,31"
-        android:strokeColor="@color/ic_launcher_bracket"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.5" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M67,31 L77,31 L77,41"
-        android:strokeColor="@color/ic_launcher_bracket"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.5" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M31,67 L31,77 L41,77"
-        android:strokeColor="@color/ic_launcher_bracket"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.5" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M67,77 L77,77 L77,67"
-        android:strokeColor="@color/ic_launcher_bracket"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.5" />
-
-    <!-- Ear tufts -->
-    <path
-        android:fillColor="@color/ic_launcher_body"
-        android:pathData="M44,46 L46.5,37.5 L50.5,44 Z" />
-    <path
-        android:fillColor="@color/ic_launcher_body"
-        android:pathData="M64,46 L61.5,37.5 L57.5,44 Z" />
-
-    <!-- Body -->
-    <path
-        android:fillColor="@color/ic_launcher_body"
-        android:pathData="M54,41 C45,41 41.5,48 41.5,56 C41.5,64.5 47,71 54,71 C61,71 66.5,64.5 66.5,56 C66.5,48 63,41 54,41 Z" />
-
-    <!-- Beak -->
-    <path
-        android:fillColor="@color/viewowl_amber"
-        android:pathData="M54,57.5 L51.3,62.5 L56.7,62.5 Z" />
-
-    <!-- Eyes -->
-    <path
-        android:fillColor="@color/ic_launcher_eye"
-        android:pathData="M48.5,51.5 m-4.8,0 a4.8,4.8 0 1,0 9.6,0 a4.8,4.8 0 1,0 -9.6,0" />
-    <path
-        android:fillColor="@color/ic_launcher_eye"
-        android:pathData="M59.5,51.5 m-4.8,0 a4.8,4.8 0 1,0 9.6,0 a4.8,4.8 0 1,0 -9.6,0" />
-    <path
-        android:fillColor="@color/viewowl_navy"
-        android:pathData="M48.5,51.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
-    <path
-        android:fillColor="@color/viewowl_navy"
-        android:pathData="M59.5,51.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
-    <path
-        android:fillColor="@color/viewowl_white"
-        android:pathData="M49.4,50.4 m-0.9,0 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0" />
-    <path
-        android:fillColor="@color/viewowl_white"
-        android:pathData="M60.4,50.4 m-0.9,0 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0" />
+    <group android:scaleX="0.168" android:scaleY="0.168" android:translateX="10.99" android:translateY="8.98">
+        <path
+            android:fillColor="#273E43"
+            android:pathData="M101 117L180 154Q256 132 332 154L411 117L398 231Q432 306 387 365Q340 419 256 419Q172 419 125 365Q80 306 114 231Z" />
+        <path
+            android:fillColor="#F2F4EF"
+            android:pathData="M256 207C185 133 112 195 119 275C124 341 202 365 256 321C310 365 388 341 393 275C400 195 327 133 256 207Z" />
+        <path
+            android:fillColor="#273E43"
+            android:pathData="M145,250 a35,35 0 1,0 70,0 a35,35 0 1,0 -70,0" />
+        <path
+            android:fillColor="#273E43"
+            android:pathData="M289,250 a39,39 0 1,0 78,0 a39,39 0 1,0 -78,0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M181,239 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M329,238 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+        <path
+            android:fillColor="#EBA84A"
+            android:pathData="M235 299Q256 284 277 299L256 329Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M378 305L432 359"
+            android:strokeColor="#F2F4EF"
+            android:strokeLineCap="round"
+            android:strokeWidth="36" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M378 305L432 359"
+            android:strokeColor="#008C85"
+            android:strokeLineCap="round"
+            android:strokeWidth="25" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M257,250 a71,71 0 1,0 142,0 a71,71 0 1,0 -142,0"
+            android:strokeColor="#F2F4EF"
+            android:strokeWidth="26" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M257,250 a71,71 0 1,0 142,0 a71,71 0 1,0 -142,0"
+            android:strokeColor="#008C85"
+            android:strokeWidth="18" />
+    </group>
 </vector>
