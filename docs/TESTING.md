@@ -49,6 +49,20 @@ its touch coordinates.
 Store device screenshots and test reports in the ignored `captures/`
 directory.
 
+## Instrumented UI tests
+
+```sh
+ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
+```
+
+Six Compose tests render the home screen with fixed state (no network) and
+check the update card: available version, download progress, install action,
+failure with retry, GitHub link, and the accessibility status pill.
+
+`ANDROID_SERIAL` picks the device when more than one is attached. The tests
+use Espresso 3.7 and scroll the lazy list before asserting, because Compose
+composes only visible items.
+
 ## Update test
 
 1. Open ViewOwl on a device with internet access. The **Updates** card
