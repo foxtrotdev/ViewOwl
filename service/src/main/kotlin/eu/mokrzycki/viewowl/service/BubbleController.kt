@@ -81,7 +81,7 @@ class BubbleController(
     private fun buildView(): LinearLayout {
         val accent = service.getColor(DesignSystemR.color.viewowl_amber)
         val ink = service.getColor(DesignSystemR.color.viewowl_gray)
-        // Te same proporcje co karty w apce: subtelna obwódka, akcent tylko na ikonie.
+        // Same proportions as app cards: subtle outline, accent on the icon only.
         val outline = ink.withAlpha(OUTLINE_ALPHA)
         val secondary = ink.withAlpha(SECONDARY_ALPHA)
         return LinearLayout(service).apply {
@@ -209,7 +209,7 @@ class BubbleController(
         /** 24% — odpowiednik outlineVariant w kartach aplikacji. */
         const val OUTLINE_ALPHA = 0x3D
 
-        /** 72% — ikona zamknięcia jest drugorzędna wobec lupy. */
+        /** 72% — the close icon is secondary to the lens. */
         const val SECONDARY_ALPHA = 0xB8
     }
 }
