@@ -4,6 +4,31 @@ A Git tag triggers the [release workflow](../.github/workflows/release.yml).
 It runs tests, builds a signed APK, and publishes a GitHub Release with the
 APK and its checksum.
 
+## First push from the release workstation
+
+Use two sibling checkouts containing the reviewed commits. The default names
+are `my-developer-assistant` and `my-developer-assistant-mcp`. The scripts accept
+an alternate MCP path. Create empty repositories named `foxtrotdev/ViewOwl` and
+`foxtrotdev/viewowl-mcp` if needed. Choose their visibility and enable Actions.
+Sign in to GitHub CLI with write access to both repositories and permission to
+push workflow files. Run these commands from the Android checkout.
+
+```sh
+./scripts/retire-local-tags.sh
+./scripts/first-push.py check
+./scripts/first-push.py push
+```
+
+The first command moves known pre-GitHub tags into local recovery refs under
+`refs/archive/pre-github-tags/`. The check prints both source SHAs and performs
+a dry run. The push creates GitHub `main` directly from each reviewed checkout.
+Existing local branches and remotes are preserved. Repeating the command
+recognizes an already published SHA. An unexpected remote ref stops the operation.
+
+Check **Actions** in both repositories after the push. The Android workflow
+uploads the debug and unsigned release APKs. The MCP workflow uploads the wheel
+and source archive. Create the first release tag when ready to publish.
+
 ## Versioning
 
 - Set `versionName` and `versionCode` in `app/build.gradle.kts`.
@@ -16,8 +41,7 @@ APK and its checksum.
 
 ## One-time signing setup
 
-Keep the signing key and passwords outside the repository. The example uses
-`~/.viewowl/`.
+Use the existing ViewOwl signing key to keep installed apps updatable. Keep the key and passwords outside the repository. For a new signing identity only, the example uses `~/.viewowl/`.
 
 ```bash
 mkdir -p ~/.viewowl
@@ -32,10 +56,10 @@ Add the four GitHub Actions secrets under **Settings → Secrets and variables
 → Actions** or set them from the terminal.
 
 ```bash
-base64 < ~/.viewowl/release.jks | tr -d '\n' | gh secret set VIEWOWL_KEYSTORE_BASE64
-gh secret set VIEWOWL_KEYSTORE_PASSWORD
-gh secret set VIEWOWL_KEY_ALIAS       # e.g. viewowl
-gh secret set VIEWOWL_KEY_PASSWORD
+base64 < ~/.viewowl/release.jks | tr -d '\n' | gh secret set --repo foxtrotdev/ViewOwl VIEWOWL_KEYSTORE_BASE64
+gh secret set --repo foxtrotdev/ViewOwl VIEWOWL_KEYSTORE_PASSWORD
+gh secret set --repo foxtrotdev/ViewOwl VIEWOWL_KEY_ALIAS       # e.g. viewowl
+gh secret set --repo foxtrotdev/ViewOwl VIEWOWL_KEY_PASSWORD
 ```
 
 Back up the `.jks` file and passwords securely. Android requires the same
@@ -49,8 +73,9 @@ signing key to install new builds as updates to existing installations.
 4. Create and push a tag.
 
    ```bash
-   git tag -a v1.3.0 -m "ViewOwl 1.3.0"
-   git push origin v1.3.0
+   tag="v$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)"
+   git tag -a "$tag" -m "ViewOwl ${tag#v}" &&
+     git push https://github.com/foxtrotdev/ViewOwl.git "refs/tags/$tag"
    ```
 
 5. Track the workflow in **Actions** and find the result under **Releases**.
