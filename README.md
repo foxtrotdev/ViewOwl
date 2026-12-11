@@ -20,13 +20,6 @@ capture ZIP with the companion [ViewOwl MCP server](https://github.com/foxtrotde
 Inspection runs locally on your phone or tablet. A standard Android device is
 enough, with no account, cloud service, or root access required.
 
-## See it in action
-
-<p align="center">
-  <img src="docs/images/demo.gif" width="320"
-       alt="Tapping the floating lens, selecting an element and reading its details in ViewOwl">
-</p>
-
 ## How it works
 
 ViewOwl places a small floating lens over your screen. Tap the lens to freeze
