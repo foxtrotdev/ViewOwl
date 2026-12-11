@@ -4,6 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -98,6 +101,33 @@ class HomeScreenTest {
         scrollTo("Retry")
         compose.onNodeWithText("No internet connection").assertIsDisplayed()
         compose.onNodeWithText("Retry").assertIsDisplayed()
+    }
+
+    @Test
+    fun hidesStatusPillAtLargeFontScale() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 2f)) {
+                ViewOwlTheme {
+                    HomeScreen(
+                        state = HomeUiState(currentVersion = "1.4.0"),
+                        onRefresh = {},
+                        onOpenAccessibilitySettings = {},
+                        onToggleBubble = {},
+                        onStartPick = {},
+                        onOpenLastInspection = {},
+                        onCheckUpdates = {},
+                        onDownloadUpdate = {},
+                        onInstallUpdate = {},
+                        onOpenGithub = {},
+                    )
+                }
+            }
+        }
+
+        // Regression: at 2.0x the fixed TopAppBar wrapped the pill over the title.
+        compose.onNodeWithText("ACCESSIBILITY OFF").assertDoesNotExist()
+        compose.onNodeWithText("ViewOwl").assertIsDisplayed()
+        compose.onNodeWithText("Refresh").assertIsDisplayed()
     }
 
     @Test
