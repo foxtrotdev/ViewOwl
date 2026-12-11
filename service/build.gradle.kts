@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.viewowl.service"
+    namespace = "m.mokrzycki.viewowl.service"
     compileSdk = 36
 
     defaultConfig {

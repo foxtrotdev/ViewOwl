@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.viewowl"
+    namespace = "m.mokrzycki.viewowl"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.pc.viewowl"
+        applicationId = "m.mokrzycki.viewowl"
         minSdk = 26
         targetSdk = 36
         versionCode = 4

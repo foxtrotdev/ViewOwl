@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pc.viewowl.core.inspection"
+    namespace = "m.mokrzycki.viewowl.core.inspection"
     compileSdk = 36
 
     defaultConfig {

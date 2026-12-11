@@ -10,9 +10,9 @@
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
-                <action android:name="com.pc.viewowl.DEBUG_PICK" />
-                <action android:name="com.pc.viewowl.DEBUG_CAPTURE" />
-                <action android:name="com.pc.viewowl.DEBUG_OPEN_REPORT" />
+                <action android:name="m.mokrzycki.viewowl.DEBUG_PICK" />
+                <action android:name="m.mokrzycki.viewowl.DEBUG_CAPTURE" />
+                <action android:name="m.mokrzycki.viewowl.DEBUG_OPEN_REPORT" />
             </intent-filter>
         </receiver>
     </application>

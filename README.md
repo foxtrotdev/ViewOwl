@@ -91,16 +91,16 @@ This command runs JVM tests, Detekt, and Android Lint and builds
 
 | Variant | `applicationId` | App name | Use |
 | --- | --- | --- | --- |
-| `debug` | `com.pc.viewowl.debug` | ViewOwl DEBUG | Local development alongside the production app |
-| `release` | `com.pc.viewowl` | ViewOwl | Releases |
+| `debug` | `m.mokrzycki.viewowl.debug` | ViewOwl DEBUG | Local development alongside the production app |
+| `release` | `m.mokrzycki.viewowl` | ViewOwl | Releases |
 
 Use these ADB commands to open the inspector and report in the debug build.
 
 ```bash
-adb shell am broadcast -a com.pc.viewowl.DEBUG_PICK \
-  -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver
-adb shell am broadcast -a com.pc.viewowl.DEBUG_OPEN_REPORT \
-  -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver
+adb shell am broadcast -a m.mokrzycki.viewowl.DEBUG_PICK \
+  -n m.mokrzycki.viewowl.debug/m.mokrzycki.viewowl.debug.DebugReceiver
+adb shell am broadcast -a m.mokrzycki.viewowl.DEBUG_OPEN_REPORT \
+  -n m.mokrzycki.viewowl.debug/m.mokrzycki.viewowl.debug.DebugReceiver
 ```
 
 The project uses Kotlin 2.2, Jetpack Compose with Material 3, Hilt and KSP,
