@@ -1,109 +1,100 @@
 # ViewOwl
 
-**See beyond the screen.** Lupa do aplikacji na Androidzie: dotknij dowolnego
-elementu na ekranie i zobacz, czym on naprawdę jest — jak nazywa się w kodzie,
-gdzie leży, jaki ma rozmiar i czy osoba korzystająca z TalkBack w ogóle go
-usłyszy.
+**See beyond the screen.** ViewOwl is an interface inspector for Android. Tap an
+element to see its view class, position, size, and accessibility details.
 
 <p align="center">
   <img src="docs/images/phone.png" width="290"
-       alt="ViewOwl na telefonie: pomiar pionowego odstępu 53,3 dp między dwoma elementami Ustawień">
+       alt="ViewOwl on a phone measuring a vertical gap of 53.3 dp between two elements in Settings">
   <img src="docs/images/tablet.png" width="540"
-       alt="ViewOwl na tablecie: podgląd ekranu po lewej, szczegóły wskazanego elementu po prawej">
+       alt="ViewOwl on a tablet with the screen preview on the left and selected element details on the right">
 </p>
 
-Działa lokalnie, na Twoim telefonie lub tablecie. Bez konta, bez chmury,
-bez uprawnień root.
+Inspection runs locally on your phone or tablet. A standard Android device is
+enough, with no account, cloud service, or root access required.
 
-## W trzech zdaniach
+## How it works
 
-Aplikacja ViewOwl nakłada na ekran małą lupę. Dotknięcie lupy zamraża obraz
-ekranu, a dotknięcie dowolnego elementu pokazuje jego szczegóły. Dzięki temu
-widzisz to, co normalnie jest ukryte przed użytkownikiem i widoczne tylko
-w narzędziach deweloperskich.
+ViewOwl places a small floating lens over your screen. Tap the lens to freeze
+the screen, then tap any element in the preview to see its details. The
+inspector exposes the view structure and properties Android makes available.
 
-## Dla kogo
+## Who it is for
 
-| Jeśli jesteś… | ViewOwl da Ci… |
+| Audience | What you can check |
 | --- | --- |
-| **Osobą nietechniczną** — testerem, projektantem, właścicielem aplikacji | Odpowiedź na pytanie „dlaczego ten przycisk jest taki mały?” albo „czy tego da się w ogóle użyć z TalkBack?” — bez proszenia programisty o zrzuty ekranu. |
-| **Deweloperem Androida** | Rzeczywiste `viewId`, klasy widoków, bounds, marginesy i odstępy w dp, drzewo hierarchii oraz gotowy raport JSON/ZIP do zgłoszenia błędu. |
-| **Osobą, która dopiero zaczyna kodować** | Podgląd tego, co robi kod: jak `TextView` wygląda na ekranie, czym są `android:id`, dp i drzewo widoków — na żywej aplikacji, nie na schemacie. |
+| **Testers, designers, and app owners** | Check why a button feels small or whether TalkBack can identify it, directly on the device. |
+| **Android developers** | Inspect view IDs, classes, bounds, margins, spacing in dp, and the view hierarchy. Attach a JSON or ZIP report to a bug. |
+| **People learning Android development** | See what a `TextView`, an `android:id`, dp, and a view tree look like in a running app. |
 
-## Co potrafi
+## Features
 
-| Funkcja | Co pokazuje | Po co |
+| Feature | What it shows | When to use it |
 | --- | --- | --- |
-| **App** | Pakiet, wersję, SDK, daty instalacji, uprawnienia, aktywność, okna | Ustalić, z jaką wersją aplikacji rozmawiasz |
-| **Element** | Klasę, `viewId`, tekst, opis dla TalkBack, hint, bounds, stany, akcje i extras | Sprawdzić, jak element nazywa się w kodzie |
-| **Hierarchy** | Drzewo widoków z filtrowaniem i nawigacją rodzic/dziecko | Zobaczyć, kto czym zarządza |
-| **Layout** | Heurystykę kontenera, geometrię, marginesy i mapę wizualną z klikalnymi prostokątami | Znaleźć źródło „rozjechanych” odstępów |
-| **Strings** | Wszystkie teksty runtime, identyfikatory widoków, duplikaty i długości | Wyłapać niespójne etykiety i za długie teksty |
-| **Lint** | Offline audyt: małe pola dotyku, brak etykiet, duplikaty ID, elementy poza ekranem | Znaleźć problemy z dostępnością bez podłączania komputera |
-| **Measure** | Odstęp poziomy i pionowy między dwiema krawędziami, w dp | Odróżnić 8 dp od 12 dp bez zgadywania |
-| **Eksport** | JSON, zrzut PNG albo paczka ZIP z oboma | Dołączyć dowód do zgłoszenia błędu |
-| **Aktualizacje** | Sprawdzenie GitHub Releases, pobranie i instalacja nowszej wersji | Być na bieżąco bez szukania APK po sieci |
+| **App** | Package, version, SDK levels, installation dates, permissions, activity, and windows | Identify the app version and screen under inspection |
+| **Element** | Class, `viewId`, text, TalkBack description, hint, bounds, states, actions, and extras | Identify a specific view and inspect its properties |
+| **Hierarchy** | View tree with filtering and parent/child navigation | Trace how elements are nested |
+| **Layout** | Inferred containers, geometry, margins, and a visual map with tappable bounds | Investigate uneven spacing |
+| **Strings** | Runtime text, view IDs, duplicates, and text lengths | Find inconsistent labels or text that may be too long |
+| **Lint** | Offline checks for small touch targets, missing labels, duplicate IDs, and off-screen elements | Find potential accessibility and layout issues on the device |
+| **Measure** | Horizontal and vertical gaps between two edges, in dp | Check whether a gap is 8 dp or 12 dp |
+| **Export** | JSON, a PNG screenshot, or a ZIP with both | Attach evidence to a bug report |
+| **Updates** | A check for newer versions on GitHub Releases, plus download and installation | Update ViewOwl from within the app |
 
-Podgląd skaluje się do ekranu: na telefonie zajmuje całość, a na tablecie
-w poziomie dzieli ekran — zrzut po lewej, analizator po prawej.
+The preview can fill a phone screen. On a landscape tablet, the screenshot
+appears on the left and the inspector on the right.
 
-## Pierwsze kroki
+## Getting started
 
-Nie musisz znać Androida ani programować. Potrzebujesz telefonu lub tabletu
-z Androidem 8.0 (API 26) albo nowszym.
+You need a phone or tablet running Android 8.0 (API 26) or later.
 
-1. **Zainstaluj aplikację.** Pobierz plik APK z zakładki
-   [Releases](../../releases) i otwórz go na urządzeniu. Android zapyta
-   o zgodę na instalację z nieznanego źródła — to normalne przy aplikacjach
-   spoza sklepu Play.
-2. **Otwórz ViewOwl.** Na ekranie startowym włącz **Floating lens**.
-3. **Włącz usługę dostępności.** ViewOwl otworzy właściwy ekran ustawień.
-   Wybierz **ViewOwl**, a potem **Włącz**. Na Androidzie 13+ system może
-   najpierw poprosić o zgodę na „ograniczone ustawienia” w informacjach
-   o aplikacji.
-4. **Wejdź w dowolną aplikację** i dotknij pływającej lupy.
-5. **Dotknij elementu na podglądzie.** Szczegóły pojawią się pod zrzutem,
-   a na tablecie po prawej stronie.
-6. **Wróć do aplikacji** przyciskiem *Back to app*. Lupę wyłączysz znakiem
-   `×`, a przywrócisz przełącznikiem w ViewOwl.
-7. **Aktualizacje.** Karta **Updates** sprawdza GitHub Releases i pobiera
-   nowszą wersję bez szukania APK w przeglądarce.
+1. **Install ViewOwl.** Download the APK from [Releases](../../releases) and
+   open it on your device. Android may ask you to allow installation from
+   the app you used to open the APK.
+2. **Open ViewOwl** and turn on **Floating lens**.
+3. **Enable the accessibility service.** ViewOwl opens the related system
+   settings. Select **ViewOwl** and turn it on. On Android 13 and later, you
+   may first need to select **Allow restricted settings** in App info.
+4. **Open the app you want to inspect** and tap the floating lens.
+5. **Tap an element in the preview.** Details appear below the screenshot
+   on a phone and to the right on a landscape tablet.
+6. **Return to the app** with **Back to app**. Tap **×** to hide the floating
+   lens, and use the switch in ViewOwl to restore it.
+7. **Check for updates** in the **Updates** card to download a newer build
+   from GitHub Releases.
 
-> ViewOwl nie wymaga konta. Inspekcja działa offline — internet jest potrzebny
-> tylko do sprawdzenia aktualizacji.
+> Inspection works offline. ViewOwl uses the internet for updates.
 
-## Przykłady użycia
+## Examples
 
-- **„Ten przycisk jest za mały.”** — Lint pokaże, które pola dotyku mają
-  mniej niż 48 dp, czyli mniej niż zaleca Android.
-- **„Czy to ma opis dla TalkBack?”** — zakładka *Element* pokaże tekst,
-  `contentDescription` i to, czy element jest w ogóle ogłaszany.
-- **„Ile tu jest odstępu?”** — *Measure* zmierzy odległość między dwiema
-  krawędziami i poda wynik w dp.
-- **„Dlaczego ten tekst się ucina?”** — *Strings* pokaże pełną treść i jej
-  długość, a podgląd pokaże realne miejsce na ekranie.
+- **“This button is too small.”** Lint flags touch targets below Android's
+  recommended 48 dp.
+- **“Does this have a TalkBack label?”** Element shows the text,
+  `contentDescription`, and the available accessibility properties.
+- **“How wide is this gap?”** Measure reports the distance between two
+  edges in dp.
+- **“Why is this label cut off?”** Strings shows the full text and its
+  length, and the preview shows the space available on the screen.
 
-## Dla deweloperów
+## Development
 
-Wymagania: JDK 17, Android SDK z platformą 36 i Build Tools 35.0.0.
-Ścieżkę SDK ustaw przez `ANDROID_HOME` albo prywatny plik `local.properties`
-(nie trafia do repozytorium).
+Install JDK 17, Android SDK Platform 36, and Build Tools 35.0.0. Set
+`ANDROID_HOME` or configure the SDK location in an untracked
+`local.properties` file.
 
 ```bash
 ./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
 ```
 
-To polecenie uruchamia testy JVM, Detekt i Android Lint oraz buduje debug APK
-w `app/build/outputs/apk/debug/app-debug.apk`. [Testy](docs/TESTING.md)
+This command runs JVM tests, Detekt, and Android Lint and builds
+`app/build/outputs/apk/debug/app-debug.apk`. [Testing](docs/TESTING.md)
 
-**Warianty i pakiety:**
-
-| Wariant | `applicationId` | Nazwa | Kiedy |
+| Variant | `applicationId` | App name | Use |
 | --- | --- | --- | --- |
-| `debug` | `com.pc.viewowl.debug` | ViewOwl DEBUG | Praca lokalna, instalacja obok wersji produkcyjnej |
-| `release` | `com.pc.viewowl` | ViewOwl | Wydania |
+| `debug` | `com.pc.viewowl.debug` | ViewOwl DEBUG | Local development alongside the production app |
+| `release` | `com.pc.viewowl` | ViewOwl | Releases |
 
-Debug ma dodatkowo odbiornik ADB do wywoływania inspekcji z komputera:
+Use these ADB commands to open the inspector and report in the debug build.
 
 ```bash
 adb shell am broadcast -a com.pc.viewowl.DEBUG_PICK \
@@ -112,76 +103,78 @@ adb shell am broadcast -a com.pc.viewowl.DEBUG_OPEN_REPORT \
   -n com.pc.viewowl.debug/com.pc.viewowl.debug.DebugReceiver
 ```
 
-**Stos:** Kotlin 2.2, Jetpack Compose (Material 3), Hilt + KSP, MVVM +
-StateFlow, multi-module z version catalog, Android Lint i Detekt.
+The project uses Kotlin 2.2, Jetpack Compose with Material 3, Hilt and KSP,
+MVVM with StateFlow, a Gradle version catalog, Android Lint, and Detekt.
 
 ```text
 :app                     Hilt application, MainActivity, InspectorActivity
-:core:model              czysty Kotlin: modele, hit-test, lint, layout inference
-:core:data               repozytoria, ustawienia, PackageManager, kontrakty DI
-:core:inspection         AccessibilityNodeInfo -> snapshot, eksport JSON/ZIP
-:core:designsystem       motyw i komponenty Compose
-:feature:home            ekran startowy + HomeViewModel
-:feature:inspector       ekrany App/Element/Hierarchy/Layout/Strings/Lint
-:service                 AccessibilityService, bubble, Compose overlay, screenshot
+:core:model              Kotlin models, hit testing, lint, and layout inference
+:core:data               Repositories, settings, PackageManager, and DI contracts
+:core:inspection         AccessibilityNodeInfo to snapshots, JSON and ZIP export
+:core:designsystem       Compose theme and components
+:feature:home            Home screen and HomeViewModel
+:feature:inspector       App, Element, Hierarchy, Layout, Strings, and Lint screens
+:service                 AccessibilityService, floating lens, Compose overlay, and screenshots
 ```
 
-Kierunki zależności i przepływ raportu opisuje
-[architektura](docs/ARCHITECTURE.md). Wydania buduje i publikuje
-[GitHub Actions](.github/workflows/release.yml) — szczegóły w
-[RELEASING](docs/RELEASING.md).
+See [Architecture](docs/ARCHITECTURE.md) for module dependencies and report
+flow. [GitHub Actions](.github/workflows/release.yml) builds and publishes
+releases. The [release guide](docs/RELEASING.md) explains the workflow.
 
-### Chcesz zajrzeć do kodu?
+### Where to start in the code
 
-- `:core:model` to najprostsze miejsce na start — czysty Kotlin bez Androida,
-  z testami, które pokazują, co robią funkcje.
-- `:feature:inspector` pokazuje, jak model trafia na ekran w Compose.
-- `:service` odpowiada za lupę, przechwycenie ekranu i nakładkę.
+- `:core:model` contains pure Kotlin and tests for the core behavior.
+- `:feature:inspector` shows how the model is presented in Compose.
+- `:service` handles the floating lens, screen capture, and overlay.
 
-## Bezpieczeństwo i prywatność
+## Security and privacy
 
-- Inspekcja działa na urządzeniu i nie wysyła danych aplikacji do sieci.
-- Jedyne połączenie sieciowe to sprawdzenie wydań na GitHubie: aplikacja pyta
-  `api.github.com` o najnowszy tag i pobiera APK wyłącznie po Twoim dotknięciu.
-- Przed instalacją pobrany plik musi zgadzać się z sumą SHA-256 z wydania
-  i z podpisem zainstalowanej aplikacji; inaczej jest usuwany.
-- `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków, uruchamiany dopiero
-  po dotknięciu lupy. ViewOwl nie zbiera danych w tle.
-- `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej aplikacji.
-- Zrzut ekranu jest opcjonalny i trafia do pamięci podręcznej aplikacji.
-- Eksport uruchamia systemowe okno udostępniania — sam wybierasz odbiorcę.
-- Repozytorium nie zawiera kluczy, keystore'ów ani plików `local.properties`.
+- Inspection runs on the device. Captured app data stays local unless you
+  choose to export it.
+- ViewOwl contacts `api.github.com` to check GitHub Releases and downloads
+  an APK when you choose to update.
+- Before installation, ViewOwl verifies the APK's SHA-256 checksum and
+  confirms that its signature matches the installed app. It deletes invalid
+  downloads.
+- `BIND_ACCESSIBILITY_SERVICE` supports reading the view tree when you tap
+  the lens. ViewOwl performs inspection on demand.
+- `QUERY_ALL_PACKAGES` is used for local metadata about the inspected app.
+- Screenshots are optional and stored in the app cache.
+- Export opens the Android share sheet, where you choose where to send the
+  report.
+- Keep signing keys, keystores, and `local.properties` outside Git.
 
-## Czego ViewOwl nie zrobi
+## Inspection limits
 
-- Nie odczyta koloru tekstu, rozmiaru fontu ani nazw zasobów stringów
-  z aplikacji trzecich — Android nie udostępnia ich przez accessibility.
-- „Layout” to heurystyka geometrii, nie oryginalny XML ani kod Compose.
-- Zrzut ekranu wymaga Androida 11+; okna z `FLAG_SECURE` będą czarne.
-- Aplikacje Compose, Flutter i WebView mogą mieć uproszczone drzewo dostępności.
-- Na niektórych ekranach systemowych Android zwraca `root=null` — wtedy
-  drzewa interfejsu po prostu nie ma.
-- Podgląd jest zamrożonym zrzutem. *Back to app* wraca do żywej aplikacji.
+- Android's accessibility APIs expose view structure and properties. Text
+  color, font size, and third-party string resource names are unavailable.
+- Layout infers containers and spacing from the geometry of the screen.
+- Screenshots require Android 11 or later. Windows protected with
+  `FLAG_SECURE` appear black.
+- Compose, Flutter, and WebView apps may expose simplified accessibility
+  trees.
+- Some system screens return `root=null`, leaving no view tree to inspect.
+- The preview freezes the captured screen. **Back to app** returns to the
+  running app.
 
-## Słowniczek
+## Glossary
 
-- **Accessibility (dostępność)** — systemowy mechanizm Androida, który pozwala
-  aplikacjom czytać strukturę ekranu, żeby np. TalkBack mógł ją przeczytać.
-- **`viewId`** — nazwa elementu w kodzie, np. `android:id/title`.
-- **dp** — niezależna od gęstości jednostka miary Androida. 48 dp to mniej
-  więcej 48 „punktów” niezależnie od tego, czy ekran jest gęsty, czy nie.
-- **Hierarchia** — drzewo: ekran zawiera kontenery, a kontenery zawierają
-  elementy. ViewOwl pokazuje to drzewo dosłownie.
-- **TalkBack** — czytnik ekranu Androida dla osób niewidomych i słabowidzących.
+- **Accessibility** is the Android system that exposes a screen's structure
+  to assistive tools such as TalkBack.
+- **`viewId`** is an identifier for a view, such as `android:id/title`.
+- **dp** stands for density-independent pixels. A target that is 48 dp wide
+  has approximately the same physical size across screen densities.
+- **Hierarchy** is the tree of containers and elements on a screen.
+- **TalkBack** is Android's screen reader for blind and low-vision users.
 
-## Współpraca
+## Contributing
 
-- Zgłoszenia: [Issues](../../issues) — szablony dla błędu i pomysłu.
-- Zasady zmian w kodzie: [CONTRIBUTING](CONTRIBUTING.md).
-- Problemy bezpieczeństwa zgłaszaj prywatnie: [SECURITY](SECURITY.md).
-- Repozytorium: [github.com/foxtrotdev/viewowl](https://github.com/foxtrotdev/viewowl).
+- Use [Issues](../../issues) to report bugs or propose features.
+- See [Contributing](CONTRIBUTING.md) for code and review guidelines.
+- Report security issues privately as described in [Security](SECURITY.md).
+- The project is on GitHub. [ViewOwl repository](https://github.com/foxtrotdev/viewowl)
 
-## Licencja
+## License
 
-[MIT](LICENSE). Możesz używać, zmieniać i publikować kod, zachowując informację
-o autorze.
+[MIT](LICENSE). You may use, modify, and distribute the code under the terms
+of the license.

@@ -1,65 +1,67 @@
-# Weryfikacja ViewOwl
+# Testing ViewOwl
 
-## Testy i analiza statyczna
+## Tests and static analysis
 
 ```sh
 ./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
 ```
 
-Polecenie uruchamia testy JVM, Detekt i analizę Android Lint dla debug oraz
-aplikacji release. APK debug jest w `app/build/outputs/apk/debug/`.
-Ten sam zestaw uruchamia [Android CI](../.github/workflows/android.yml).
+This runs JVM tests, Detekt, and Android Lint for the debug and release
+variants. The debug APK is written to `app/build/outputs/apk/debug/`.
+[Android CI](../.github/workflows/android.yml) runs the same checks.
 
-Osobne zadanie CI skanuje całą historię pod kątem sekretów (`gitleaks`).
-Lokalnie:
+A separate CI job uses Gitleaks to scan the entire Git history. These
+commands run the working-tree and history scans locally.
 
 ```sh
 gitleaks detect --source . --no-git --redact
 gitleaks detect --source . --redact --log-opts="--all"
 ```
 
-- `:core:model` sprawdza między innymi hit-test, geometrię podglądu, pomiar
-  odstępów, reguły dostępności i zgodność kolejnych odczytów ekranu.
-- `:core:inspection` sprawdza strukturę eksportu ZIP, zgodność PNG oraz
-  ponowny zapis raportu bez obrazu.
-- Detekt używa `config/detekt/detekt.yml`. Raporty analiz są w
-  katalogach `build/reports` modułów.
+- `:core:model` tests hit testing, preview geometry, spacing measurements,
+  accessibility rules, and consistency across successive screen reads.
+- `:core:inspection` tests the ZIP structure, PNG integrity, and writing
+  a new report when no screenshot is available.
+- Detekt uses `config/detekt/detekt.yml`. Reports are in each module's
+  `build/reports` directory.
 
-## Test na urządzeniu
+## Device test
 
-1. Zainstaluj **ViewOwl DEBUG** i włącz usługę dostępności.
-2. Otwórz Ustawienia Androida, dotknij lupy i wybierz element w dolnej
-   części podglądu. Na telefonie powinny otworzyć się szczegóły. Na tablecie
-   w poziomie powinny pojawić się po prawej.
-3. Wybierz **Measure**. Zaznacz dwa elementy, powiększ podgląd i sprawdź,
-   czy wynik w dp się zachował. Dotknij ponownie jednego z elementów, a
-   potem wybierz inny i sprawdź nowy wynik.
-4. W **Hierarchy** rozwiń gałąź i wybierz wiersz. Zaznaczenie powinno być
-   widoczne na podglądzie. Użyj **Back to app**, żeby wrócić do Ustawień.
-5. Ukryj lupę przyciskiem **×**. Przywróć ją przełącznikiem w ViewOwl.
+1. Install **ViewOwl DEBUG** and enable its accessibility service.
+2. Open Android Settings, tap the lens, and select an element near the bottom
+   of the preview. The details should open on a phone and appear on the right
+   on a landscape tablet.
+3. Choose **Measure**. Select two elements, zoom in, and verify that the
+   measurement in dp stays the same. Tap one of the selected elements again,
+   then select a different element and check the new measurement.
+4. In **Hierarchy**, expand a branch and select a row. Check that the
+   selection appears in the preview. Use **Back to app** to return to Settings.
+5. Hide the lens with **×**, then restore it with the switch in ViewOwl.
 
-W katalogu `docs/` są dodatkowe scenariusze ADB na dedykowanym emulatorze
-Pixel 8. Skrypty używają jego współrzędnych dotyku.
+The ADB scripts in `docs/` target a dedicated Pixel 8 emulator and use
+its touch coordinates.
 
-- `test-preview-lens.sh` sprawdza ukrycie i przywrócenie lupy.
-- `test-hierarchy-touch.sh` sprawdza oddzielne obszary wyboru i rozwijania.
-  Przed uruchomieniem wskaż **Mobile network security** w podglądzie
-  **Network & internet**.
+- `test-preview-lens.sh` verifies that the lens can be hidden and restored.
+- `test-hierarchy-touch.sh` checks the separate touch areas for selecting
+  and expanding. Select **Mobile network security** in the **Network & internet**
+  preview before running it.
 
-Zrzuty i raporty z testów urządzeniowych zapisuj w ignorowanym `captures/`.
+Store device screenshots and test reports in the ignored `captures/`
+directory.
 
-## Test aktualizacji
+## Update test
 
-1. Otwórz ViewOwl na urządzeniu z internetem. Karta **Updates** pokazuje
-   zainstalowaną wersję oraz wynik sprawdzenia GitHub Releases.
-2. Gdy repozytorium nie ma wydań, komunikat brzmi **No releases published yet**.
-   Po opublikowaniu nowszego tagu pojawia się **Download update**.
-3. Dotknij **Download update** i sprawdź pasek postępu. Po pobraniu przycisk
-   zmienia się w **Install update**, a Android prosi o zgodę na instalację.
-4. Plik z niezgodną sumą SHA-256 albo innym podpisem jest usuwany i pokazuje
-   błąd — bez pytania o instalację.
-5. **GitHub** i **Open GitHub** otwierają repozytorium w przeglądarce.
+1. Open ViewOwl on a device with internet access. The **Updates** card
+   shows the installed version and the result of the GitHub Releases check.
+2. If the repository has no releases, the card shows **No releases published
+   yet**. When a newer version is published, it shows **Download update**.
+3. Tap **Download update** and check the progress bar. When it finishes, the
+   button changes to **Install update** and Android asks for permission to install.
+4. A checksum or signature mismatch should show an error and delete the
+   download before the installation prompt appears.
+5. **GitHub** and **Open GitHub** open the repository in a browser.
 
-Wydania sprawdza dodatkowo workflow [Release](../.github/workflows/release.yml):
-tag `vX.Y.Z` uruchamia `check`, `lintRelease` i `assembleRelease`, a wynik
-trafia do GitHub Releases. Opis procesu: [RELEASING](RELEASING.md).
+The [Release workflow](../.github/workflows/release.yml) also verifies
+releases. A `vX.Y.Z` tag runs `check`, `lintRelease`, and
+`assembleRelease`, then publishes the result to GitHub Releases. See the
+[release guide](RELEASING.md) for details.

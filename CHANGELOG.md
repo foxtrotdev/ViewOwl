@@ -2,49 +2,49 @@
 
 ## 1.3.0
 
-Nowości
+Features
 
-• Sprawdzanie aktualizacji i instalacja nowej wersji prosto z GitHub Releases.
-• Link do repozytorium GitHub na ekranie startowym.
-• Pobrany plik jest sprawdzany sumą SHA-256 i zgodnością podpisu, zanim Android zapyta o instalację.
+• Check for updates and install a new version directly from GitHub Releases.
+• Open the GitHub repository from the home screen.
+• Verify the downloaded APK checksum and signature before requesting installation.
 
-Poprawki
+Fixes
 
-• Ekran startowy pokazuje, że jedyne połączenie sieciowe to sprawdzenie wydań na GitHubie.
+• The home screen explains that ViewOwl uses the internet for updates.
 
 ## 1.2.0
 
-Nowości
+Features
 
-• Pomiar poziomego i pionowego odstępu między elementami w dp.
-• Ponowne dotknięcie odznacza jeden element i pozwala dobrać drugi.
+• Measure horizontal and vertical gaps between elements in dp.
+• Tap a selected element again to deselect it and pick a different one.
 
-Poprawki
+Fixes
 
-• Dotknięcie pustego miejsca w wierszu może wskazać etykietę na tej samej wysokości.
-• Akcje nawigacji i kopiowania w karcie elementu mają czytelne obramowanie.
+• Tapping empty space in a row can select a label at the same height.
+• Borders make navigation and copy actions easier to see on the Element tab.
 
 ## 1.1.0
 
-Nowości
+Features
 
-• ViewOwl DEBUG udostępnia aktualny zrzut i drzewo elementów przez ADB na żądanie.
+• ViewOwl DEBUG can provide the current screenshot and element tree over ADB on demand.
 
-Poprawki
+Fixes
 
-• Przechwycenie zaczeka na narysowanie nowego ekranu po zmianie okna.
+• Capture waits for the new screen to draw after switching windows.
 
 ## 1.0.0
 
-Nowości
+Features
 
-• Pełny podgląd na telefonie i podgląd obok analizatora na tablecie w poziomie.
-• Powiększanie, przesuwanie i wybór elementu na zrzucie.
-• Eksport raportu JSON i zrzutu PNG w jednej paczce ZIP.
-• Czarna i granatowa paleta z bursztynowymi akcjami.
+• Full-screen preview on phones and a side-by-side inspector on landscape tablets.
+• Zoom, pan, and select elements on the screenshot.
+• Export the JSON report and PNG screenshot in one ZIP archive.
+• Black and navy palette with amber accents.
 
-Poprawki
+Fixes
 
-• Lupę można ukryć nad aplikacją i przywrócić w ViewOwl.
-• Rozwijanie drzewa i wybór wiersza mają osobne pola dotyku.
-• ViewOwl DEBUG instaluje się obok wersji produkcyjnej.
+• Hide the floating lens in place and restore it from ViewOwl.
+• Separate touch targets for expanding a branch and selecting a row.
+• Install ViewOwl DEBUG alongside the production app.

@@ -1,28 +1,28 @@
 ---
-name: Błąd
-about: Coś nie działa albo wygląda źle
+name: Bug report
+about: Report something that fails or displays incorrectly
 title: ""
 labels: bug
 ---
 
-**Co się stało**
+**What happened**
 
 
-**Czego oczekiwałeś**
+**What you expected**
 
 
-**Jak odtworzyć**
+**Steps to reproduce**
 
 1.
 2.
 3.
 
-**Środowisko**
+**Environment**
 
 - ViewOwl (Updates → Installed):
-- Urządzenie i Android:
-- Inspekowana aplikacja (jeśli dotyczy):
+- Device and Android version:
+- App under inspection (if applicable):
 
-**Zrzuty**
+**Screenshots**
 
-<!-- Zrzut ekranu albo eksport ZIP. Nie dołączaj danych prywatnych. -->
+<!-- Attach a screenshot or ZIP export with private data removed. -->

@@ -1,19 +1,19 @@
 ---
-name: Pomysł
-about: Propozycja funkcji albo usprawnienia
+name: Feature request
+about: Suggest a feature or improvement
 title: ""
 labels: enhancement
 ---
 
-**Problem, który chcesz rozwiązać**
+**Problem to solve**
 
 
-**Proponowane rozwiązanie**
+**Proposed solution**
 
 
-**Alternatywy**
+**Alternatives**
 
 
-**Dodatkowy kontekst**
+**Additional context**
 
-<!-- Czy to działa w innych narzędziach? Co powinno się stać z danymi? -->
+<!-- Do other tools handle this? What should happen to the data? -->

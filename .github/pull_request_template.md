@@ -1,12 +1,12 @@
-## Co zmienia ten PR
+## What changed
 
-<!-- Jedno lub dwa zdania. -->
+<!-- One or two sentences. -->
 
-## Jak sprawdzone
+## Verification
 
 - [ ] `./gradlew check :app:lintRelease :app:assembleDebug`
-- [ ] Test na urządzeniu (telefon / tablet), jeśli dotyczy UI
+- [ ] Tested on a phone and tablet, if the change affects the UI
 
-## Uwagi
+## Notes
 
-<!-- Zrzuty przed/po, decyzje projektowe, świadome ograniczenia. -->
+<!-- Before and after screenshots, design decisions, or known limitations. -->

@@ -1,18 +1,18 @@
-# Architektura ViewOwl
+# ViewOwl architecture
 
-ViewOwl jest modularną aplikacją Android. Główna ścieżka używa pływającej
-lupy i nakładki inspektora. Osobna aktywność służy do oglądania pełnego raportu.
+ViewOwl is a modular Android app. The main flow uses the floating lens and
+inspector overlay. A dedicated activity displays the full report.
 
-| Warstwa | Moduły | Odpowiedzialność |
+| Layer | Modules | Responsibilities |
 | --- | --- | --- |
-| Domena | `:core:model` | Modele, geometria, hit-test, analiza układu i reguły dostępności w czystym Kotlinie |
-| Adaptery Androida | `:core:data`, `:core:inspection` | Kontrakty, stan inspekcji, preferencje, metadane pakietów, odczyt widoków i eksport |
-| Prezentacja | `:feature:home`, `:feature:inspector`, `:core:designsystem` | Compose, ViewModel, stan ekranu i wspólne komponenty |
-| Uruchomienie | `:app`, `:service` | Hilt, aktywności, usługa dostępności, cykl życia nakładki i zrzut |
+| Domain | `:core:model` | Models, geometry, hit testing, layout analysis, and accessibility rules in pure Kotlin |
+| Android adapters | `:core:data`, `:core:inspection` | Contracts, inspection state, preferences, package metadata, view capture, and export |
+| Presentation | `:feature:home`, `:feature:inspector`, `:core:designsystem` | Compose, ViewModels, screen state, and shared components |
+| Application entry points | `:app`, `:service` | Hilt, activities, the accessibility service, overlay lifecycle, and screenshots |
 
 ```mermaid
 flowchart TD
-    Entry["app i service"] --> Feature["feature:home / feature:inspector"]
+    Entry["app and service"] --> Feature["feature:home / feature:inspector"]
     Entry --> Platform["core:data / core:inspection"]
     Feature --> Platform
     Feature --> Design["core:designsystem"]
@@ -20,18 +20,17 @@ flowchart TD
     Platform --> Model
 ```
 
-Usługa dostępności pobiera drzewo widoków i obraz. Odczyt Androida zostaje
-przekształcony w `InspectionSnapshot`. Nakładka i pełny raport korzystają z
-tych samych modeli. Hipotezy układu i obliczenia dp należą do modelu, a
-formaty JSON i ZIP do adaptera inspekcji.
+The accessibility service captures the view tree and screenshot. Android
+data is converted into an `InspectionSnapshot`. The overlay and full
+report share these models. Layout inference and dp calculations belong to
+the domain model. The inspection adapter handles JSON and ZIP export.
 
-Kontrakty repozytoriów są zgrupowane z implementacjami w `:core:data`.
-Hilt przekazuje kontrakty do ViewModeli, a inspektor korzysta bezpośrednio
-z adaptera eksportu. To świadome granice obecnego projektu. Rozdzielenie
-kontraktów albo wprowadzenie przypadków użycia będzie zasadne, gdy pojawi
-się kolejny adapter lub przepływ wymagający współdzielonej logiki.
+Repository contracts and implementations live in `:core:data`. Hilt
+provides these contracts to the ViewModels, and the inspector uses the
+export adapter directly. Consider splitting the contracts or adding use
+cases when another adapter or workflow needs to share the logic.
 
-Wariant debug udostępnia chronione punkty wejścia dla ADB. Wariant
-release zawiera produkcyjny inspektor i systemowy eksport. Wydania buduje
-[GitHub Actions](../.github/workflows/release.yml), a opis procesu jest
-w [RELEASING](RELEASING.md).
+The debug variant provides protected ADB entry points. The release variant
+contains the production inspector and Android sharing flow. [GitHub
+Actions](../.github/workflows/release.yml) builds releases. See the
+[release guide](RELEASING.md) for the process.

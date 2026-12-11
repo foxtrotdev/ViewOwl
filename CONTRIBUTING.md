@@ -1,45 +1,42 @@
-# Współpraca
+# Contributing
 
-Dzięki, że chcesz pomóc. Ten plik opisuje najkrótszą drogę od pomysłu do
-zaakceptowanej zmiany.
+## Before opening an issue
 
-## Zanim zgłosisz problem
+1. Check for an existing issue that covers the problem.
+2. Check your installed version against the latest release in **Updates → Installed**.
+3. Include the app version, device model, Android version, and steps to reproduce.
 
-1. Sprawdź, czy nie ma już podobnego issue.
-2. Sprawdź, czy używasz najnowszego wydania (**Updates → Installed**).
-3. Przygotuj: wersję aplikacji, model urządzenia, wersję Androida i kroki.
+Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or
+[feature request](.github/ISSUE_TEMPLATE/feature_request.md) template.
+Follow [SECURITY.md](SECURITY.md) for private vulnerability reports.
 
-Szablony: [błąd](.github/ISSUE_TEMPLATE/bug_report.md) i
-[pomysł](.github/ISSUE_TEMPLATE/feature_request.md).
-
-Problemy bezpieczeństwa zgłaszaj prywatnie — opisuje to
-[SECURITY.md](SECURITY.md).
-
-## Zmiana w kodzie
+## Code changes
 
 ```bash
 ./gradlew check :app:lintRelease :app:assembleDebug
 ```
 
-To samo uruchamia CI. Zmiana jest gotowa, gdy to polecenie przechodzi bez
-błędów i bez nowych ostrzeżeń Linta/Detekta.
+CI runs the same command. It should pass without errors or new Android Lint
+or Detekt warnings.
 
-- Fork → branch → pull request. Jeden PR = jedna zmiana.
-- Logikę domenową trzymaj w `:core:model` i dodawaj testy JVM.
-- Nowe zależności uzasadnij w opisie PR.
-- Zmiany UI dołącz ze zrzutem przed/po; sprawdź telefon i tablet.
-- Nie commituj keystore'ów, `local.properties`, tokenów ani danych prywatnych.
-- Kod i wkład objęte są licencją [MIT](LICENSE).
+- Fork the repository, create a branch, and open one pull request per change.
+- Keep domain logic in `:core:model` and add JVM tests.
+- Explain any new dependencies in the pull request.
+- For UI changes, include before and after screenshots and test on a phone
+  and a tablet.
+- Keep keystores, `local.properties`, tokens, and private data outside Git.
+- Code and contributions are covered by the [MIT license](LICENSE).
 
-## Zgłaszanie zmian
+## Commits
 
-- Krótki tytuł w trybie rozkazującym: `feat: add tablet split view`.
-- Bez opisu, jeśli wystarcza tytuł; szczegóły idą do kodu i PR.
-- Jeden commit = jedna logiczna zmiana, bez plików budowanych.
+- Use a short imperative title such as `feat: add tablet split view`.
+- Use the title alone when it describes the change. Put details in the code
+  or pull request.
+- Keep each commit focused on one logical change. Leave build outputs out
+  of Git.
 
-## Dobre praktyki
+## Guidelines
 
-- Trzymaj się istniejącej architektury (`:core`, `:feature`, `:service`).
-- Widoki i teksty muszą działać z TalkBack — ViewOwl jest narzędziem
-  dostępności i sam powinien być dostępny.
-- Pamiętaj o `minSdk` 26: nowsze API tylko za sprawdzeniem wersji.
+- Follow the existing boundaries between `:core`, `:feature`, and `:service`.
+- Check that views and text work with TalkBack.
+- The minimum SDK is 26. Check the Android version before using newer APIs.

@@ -1,29 +1,25 @@
-# Zgłaszanie problemów bezpieczeństwa
+# Reporting security issues
 
-Jeśli znalazłeś podatność w ViewOwl, **nie otwieraj publicznego issue** —
-zamiast tego użyj prywatnego zgłoszenia GitHuba:
+Use GitHub's private security advisory form to report a vulnerability in
+ViewOwl. [Report a vulnerability](https://github.com/foxtrotdev/viewowl/security/advisories/new)
 
-[Report a vulnerability](https://github.com/foxtrotdev/viewowl/security/advisories/new)
+## Scope
 
-## Co jest w zakresie
+- The accessibility service (`:service`) and view-tree inspection
+- The updater, including APK downloads and verification of checksums and signatures
+- JSON and ZIP export and `FileProvider`
+- Permissions and manifest configuration
 
-- usługa dostępności (`:service`) i odczyt drzewa widoków,
-- aktualizator: pobieranie APK, weryfikacja SHA-256 i podpisu,
-- eksport JSON/ZIP i `FileProvider`,
-- uprawnienia i konfiguracja manifestu.
+Reports should concern ViewOwl on standard Android installations. Screen
+contents, third-party app behavior, rooted devices, and modified Android
+installations are outside the scope of this policy.
 
-## Poza zakresem
+## What to expect
 
-- treści ekranów, które sam inspekcjonujesz,
-- działanie aplikacji trzecich,
-- urządzenia z rootem lub zmodyfikowanym systemem.
+- Acknowledgment within seven days.
+- Information about a fix and its release once the issue is confirmed.
+- Security fixes for the latest release.
 
-## Czego oczekiwać
-
-- Potwierdzenie przyjęcia zgłoszenia w ciągu 7 dni.
-- Informacji o poprawce i wydaniu, gdy problem zostanie potwierdzony.
-- Wspierane jest najnowsze wydanie; starsze wersje nie dostają poprawek.
-
-W zgłoszeniu podaj wersję aplikacji (**Updates → Installed**), model urządzenia,
-wersję Androida i kroki odtworzenia. Nie dołączaj keystore'ów, tokenów ani
-danych osobowych.
+Include the app version from **Updates → Installed**, the device model, the
+Android version, and steps to reproduce. Keep keystores, tokens, and
+personal data out of the report.

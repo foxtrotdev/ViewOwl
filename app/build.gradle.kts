@@ -18,7 +18,7 @@ android {
         versionName = "1.3.0"
     }
 
-    // Wydanie podpisuje CI, przekazując ścieżkę i hasła przez zmienne środowiskowe.
+    // CI provides the release keystore path and passwords through environment variables.
     // Lokalny build bez tych zmiennych daje APK niepodpisany, jak dotychczas.
     val releaseKeystore = System.getenv("VIEWOWL_KEYSTORE_PATH")
     if (releaseKeystore != null) {
