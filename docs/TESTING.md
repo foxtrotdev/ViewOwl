@@ -10,6 +10,14 @@ Polecenie uruchamia testy JVM, Detekt i analizę Android Lint dla debug oraz
 aplikacji release. APK debug jest w `app/build/outputs/apk/debug/`.
 Ten sam zestaw uruchamia [Android CI](../.github/workflows/android.yml).
 
+Osobne zadanie CI skanuje całą historię pod kątem sekretów (`gitleaks`).
+Lokalnie:
+
+```sh
+gitleaks detect --source . --no-git --redact
+gitleaks detect --source . --redact --log-opts="--all"
+```
+
 - `:core:model` sprawdza między innymi hit-test, geometrię podglądu, pomiar
   odstępów, reguły dostępności i zgodność kolejnych odczytów ekranu.
 - `:core:inspection` sprawdza strukturę eksportu ZIP, zgodność PNG oraz
