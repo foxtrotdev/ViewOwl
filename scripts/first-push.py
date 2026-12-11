@@ -42,6 +42,18 @@ def github_git(*args):
             "credential.https://github.com.helper=!gh auth git-credential", *args]
 
 
+def check_workflow_scope(repo):
+    response = output("gh", "api", "--include", "user", "--jq", ".login", cwd=repo)
+    for line in response.splitlines():
+        name, _, value = line.partition(":")
+        if name.lower() == "x-oauth-scopes" and value.strip():
+            if "workflow" not in {scope.strip() for scope in value.split(",")}:
+                sys.exit("This token cannot push workflow files. Run: gh auth refresh -h github.com -s workflow")
+            return
+    print("GitHub did not report OAuth scopes. Verify workflow write permission for this credential.",
+          file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["check", "push"], default="check", nargs="?")
@@ -53,6 +65,8 @@ def main():
         parser.error("Provide the updated MCP checkout with --mcp-dir.")
     targets = [preflight(app, "ViewOwl", "feature/inspector-usability"),
                preflight(mcp, "viewowl-mcp", "feature/optional-capture-screenshot")]
+    if any(not target[3] for target in targets):
+        check_workflow_scope(app)
     for repo, url, sha, published in targets:
         if published:
             print(f"{url}: already at the expected main.")

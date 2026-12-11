@@ -11,7 +11,10 @@ are `my-developer-assistant` and `my-developer-assistant-mcp`. The scripts accep
 an alternate MCP path. Create empty repositories named `foxtrotdev/ViewOwl` and
 `foxtrotdev/viewowl-mcp` if needed. Choose their visibility and enable Actions.
 Sign in to GitHub CLI with write access to both repositories and permission to
-push workflow files. Run these commands from the Android checkout.
+push workflow files. For a GitHub CLI OAuth login, use
+`gh auth refresh -h github.com -s workflow` if the token lacks this scope.
+Git can report a successful dry run even when GitHub will reject the workflow
+files during a real push. Run these commands from the Android checkout.
 
 ```sh
 ./scripts/retire-local-tags.sh
