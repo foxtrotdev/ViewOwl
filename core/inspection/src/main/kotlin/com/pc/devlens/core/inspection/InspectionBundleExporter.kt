@@ -11,13 +11,18 @@ object InspectionBundleExporter {
     private const val REPORT_NAME = "report.json"
     private const val SCREENSHOT_NAME = "screenshot.png"
 
-    fun export(cacheDirectory: File, snapshot: InspectionSnapshot, selectedUid: Int?): File {
+    fun export(
+        cacheDirectory: File,
+        snapshot: InspectionSnapshot,
+        selectedUid: Int?,
+        fileName: String = FILE_NAME,
+    ): File {
         val screenshot = snapshot.screenshotPath?.let(::File)?.takeIf(File::isFile)
         val report = InspectionJsonExporter.export(
             snapshot.withScreenshot(SCREENSHOT_NAME.takeIf { screenshot != null }),
             selectedUid,
         )
-        val output = File(cacheDirectory, FILE_NAME)
+        val output = File(cacheDirectory, fileName)
         val temporary = File.createTempFile("devlens-capture-", ".zip", cacheDirectory)
         try {
             ZipOutputStream(temporary.outputStream().buffered()).use { archive ->

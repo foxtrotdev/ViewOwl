@@ -3,6 +3,7 @@ package com.pc.devlens.service
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
+import android.app.KeyguardManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,6 +14,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
@@ -32,8 +35,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -56,10 +61,12 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var bubble: BubbleController? = null
     private var overlay: InspectorOverlay? = null
     private var preparing = false
+    private var liveCaptureInProgress = false
     private var pickToken = 0
     private var ownAppForeground = false
     private var lastPackage: String? = null
     private var lastActivity: String? = null
+    private var lastWindowChangeAt = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -101,6 +108,7 @@ class InspectorAccessibilityService : AccessibilityService() {
             preparing = false
         }
         val targetChanged = lastPackage != null && packageName != lastPackage
+        lastWindowChangeAt = SystemClock.uptimeMillis()
         ownAppForeground = false
         lastPackage = packageName
         lastActivity = event.className?.toString()
@@ -115,7 +123,7 @@ class InspectorAccessibilityService : AccessibilityService() {
     }
 
     fun startPick() {
-        if (overlay != null || preparing) return
+        if (overlay != null || preparing || liveCaptureInProgress) return
         preparing = true
         ownAppForeground = false
         val token = ++pickToken
@@ -136,15 +144,68 @@ class InspectorAccessibilityService : AccessibilityService() {
                 if (overlay != null) return@captureScreenshot
                 showOverlay(snapshot.withScreenshot(path))
             }
-        }, 160)
+        }, BUBBLE_SETTLE_MS)
     }
 
     fun setBubbleVisible(visible: Boolean) {
-        bubble?.setVisible(visible && overlay == null && !preparing)
+        bubble?.setVisible(visible && overlay == null && !preparing && !liveCaptureInProgress)
     }
 
     fun refreshBubble() {
-        bubble?.setVisible(overlay == null && !preparing && !ownAppForeground)
+        setBubbleVisible(!ownAppForeground)
+    }
+
+    suspend fun captureLive(): InspectionSnapshot {
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { "Live capture requires Android 11 or later." }
+        check(!liveCaptureInProgress && !preparing && overlay == null) {
+            "Close the DevLens preview and retry the live capture."
+        }
+        liveCaptureInProgress = true
+        refreshBubble()
+        try {
+            // Samsung can expose the new view tree before the window transition has drawn its contents.
+            val earliestCapture = SystemClock.uptimeMillis() + LIVE_WINDOW_SETTLE_MS
+            do {
+                val remaining = maxOf(earliestCapture, lastWindowChangeAt + LIVE_WINDOW_SETTLE_MS) -
+                    SystemClock.uptimeMillis()
+                if (remaining > 0) delay(remaining)
+            } while (remaining > 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) clearCache()
+            val window = liveWindow()
+            val activity = lastActivity
+            val windowChangeAt = lastWindowChangeAt
+            val orientation = resources.configuration.orientation
+            val snapshot = checkNotNull(captureSnapshot()) { "Could not read the screen's elements." }
+            check(snapshot.targetPackage == window.second && snapshot.nodeCount > 0) {
+                "Open an app with accessible screen elements and retry."
+            }
+            val path = checkNotNull(suspendCancellableCoroutine<String?> { continuation ->
+                captureScreenshot { path ->
+                    continuation.resume(path) { _, abandonedPath, _ ->
+                        abandonedPath?.let { File(it).delete() }
+                    }
+                }
+            }) { "Android did not make a screenshot available for this screen." }
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    clearCache()
+                } else {
+                    delay(serviceInfo.notificationTimeout)
+                }
+                val current = captureSnapshot()
+                check(liveWindow() == window && lastActivity == activity &&
+                    lastWindowChangeAt == windowChangeAt && resources.configuration.orientation == orientation &&
+                    current != null && snapshot.matchesScreen(current)
+                ) { "The screen changed during capture. Retry on the current screen." }
+                return snapshot.withScreenshot(path)
+            } catch (error: Exception) {
+                File(path).delete()
+                throw error
+            }
+        } finally {
+            liveCaptureInProgress = false
+            refreshBubble()
+        }
     }
 
     private fun showOverlay(snapshot: InspectionSnapshot) {
@@ -309,7 +370,7 @@ class InspectorAccessibilityService : AccessibilityService() {
                 executor,
                 object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
-                        finish(saveScreenshot(result))
+                        if (finished) result.hardwareBuffer.close() else finish(saveScreenshot(result))
                     }
 
                     override fun onFailure(errorCode: Int) {
@@ -321,30 +382,6 @@ class InspectorAccessibilityService : AccessibilityService() {
         } catch (error: Exception) {
             Log.e(TAG, "takeScreenshot threw", error)
             finish(null)
-        }
-    }
-
-    private fun saveScreenshot(result: ScreenshotResult): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val buffer = result.hardwareBuffer
-        return try {
-            val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
-                ?.copy(Bitmap.Config.ARGB_8888, false)
-            if (bitmap == null) {
-                null
-            } else {
-                val file = File(cacheDir, "inspection-${System.currentTimeMillis()}.png")
-                FileOutputStream(file).use { out ->
-                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-                }
-                bitmap.recycle()
-                file.absolutePath
-            }
-        } catch (error: Exception) {
-            Log.e(TAG, "Screenshot save failed", error)
-            null
-        } finally {
-            buffer.close()
         }
     }
 
@@ -367,12 +404,51 @@ class InspectorAccessibilityService : AccessibilityService() {
     }
 
     private companion object {
-        const val TAG = "DevLens"
+        const val BUBBLE_SETTLE_MS = 160L
+        const val LIVE_WINDOW_SETTLE_MS = 450L
         val OWN_ACTIVITY_CLASSES = setOf(
             "com.pc.devlens.MainActivity",
             "com.pc.devlens.InspectorActivity",
         )
     }
+}
+
+private const val TAG = "DevLens"
+
+private fun Context.saveScreenshot(result: ScreenshotResult): String? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    val buffer = result.hardwareBuffer
+    return try {
+        val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+            ?.copy(Bitmap.Config.ARGB_8888, false)
+        if (bitmap == null) {
+            null
+        } else {
+            val file = File(cacheDir, "inspection-${System.currentTimeMillis()}.png")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            bitmap.recycle()
+            file.absolutePath
+        }
+    } catch (error: Exception) {
+        Log.e(TAG, "Screenshot save failed", error)
+        null
+    } finally {
+        buffer.close()
+    }
+}
+
+private fun AccessibilityService.liveWindow(): Pair<Int, String> {
+    check(getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
+        getSystemService(PowerManager::class.java)?.isInteractive == true
+    ) { "Unlock the phone and open the screen you want to inspect." }
+    val root = checkNotNull(rootInActiveWindow) { "No accessible app window is active." }
+    val target = checkNotNull(root.packageName?.toString()) { "No accessible app window is active." }
+    check(target != packageName && target != "com.android.systemui") {
+        "Open the app you want to inspect and retry."
+    }
+    return root.windowId to target
 }
 
 private fun Context.createExportChooser(

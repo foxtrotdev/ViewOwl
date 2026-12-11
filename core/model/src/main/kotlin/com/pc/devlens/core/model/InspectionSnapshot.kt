@@ -200,6 +200,13 @@ data class InspectionSnapshot(
     }
 
     fun withScreenshot(path: String?): InspectionSnapshot = copy(screenshotPath = path)
+
+    fun matchesScreen(other: InspectionSnapshot): Boolean =
+        targetPackage == other.targetPackage &&
+            activityClass == other.activityClass &&
+            device.widthPx == other.device.widthPx &&
+            device.heightPx == other.device.heightPx &&
+            windows == other.windows
 }
 
 fun NodeSnapshot.forEachNode(action: (NodeSnapshot) -> Unit) {

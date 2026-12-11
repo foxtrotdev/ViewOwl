@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+Nowości
+
+• DevLens DEBUG udostępnia aktualny zrzut i drzewo elementów przez ADB na żądanie.
+
+Poprawki
+
+• Przechwycenie zaczeka na narysowanie nowego ekranu po zmianie okna.
+
 ## 1.0.0
 
 Nowości

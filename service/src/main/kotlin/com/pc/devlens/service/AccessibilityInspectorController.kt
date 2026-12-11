@@ -3,6 +3,7 @@ package com.pc.devlens.service
 import android.os.Handler
 import android.os.Looper
 import com.pc.devlens.core.data.InspectorController
+import com.pc.devlens.core.model.InspectionSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,4 +48,7 @@ class AccessibilityInspectorController @Inject constructor() : InspectorControll
     override fun refreshBubble() {
         service?.refreshBubble()
     }
+
+    suspend fun captureLive(): InspectionSnapshot =
+        checkNotNull(service) { "Enable the DevLens DEBUG accessibility service." }.captureLive()
 }
