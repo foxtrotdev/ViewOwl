@@ -50,5 +50,7 @@ class AccessibilityInspectorController @Inject constructor() : InspectorControll
     }
 
     suspend fun captureLive(): InspectionSnapshot =
-        checkNotNull(service) { "Enable the ViewOwl DEBUG accessibility service." }.captureLive()
+        checkNotNull(service) {
+            "The accessibility service is disconnected. Open ViewOwl DEBUG and follow the setup instructions."
+        }.captureLive()
 }
