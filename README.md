@@ -1,116 +1,105 @@
 # DevLens
 
-DevLens to lokalny inspektor interfejsu Androida na telefony i tablety.
-Pływająca lupa otwiera podgląd ekranu, na którym możesz wskazać element
-i odczytać jego właściwości, położenie oraz miejsce w hierarchii.
+**Lupa do aplikacji na Androidzie.** Dotknij dowolnego elementu na ekranie
+i zobacz, czym on naprawdę jest: jak nazywa się w kodzie, gdzie leży, jaki ma
+rozmiar i czy osoba korzystająca z TalkBack w ogóle go usłyszy.
+
+<p align="center">
+  <img src="docs/images/phone.png" width="290"
+       alt="DevLens na telefonie: pomiar pionowego odstępu 53,3 dp między dwoma elementami Ustawień">
+  <img src="docs/images/tablet.png" width="540"
+       alt="DevLens na tablecie: podgląd ekranu po lewej, szczegóły wskazanego elementu po prawej">
+</p>
+
+Działa lokalnie, na Twoim telefonie lub tablecie. Bez konta, bez chmury,
+bez uprawnień root.
+
+## W trzech zdaniach
+
+Aplikacja DevLens nakłada na ekran małą lupę. Dotknięcie lupy zamraża obraz
+ekranu, a dotknięcie dowolnego elementu pokazuje jego szczegóły. Dzięki temu
+widzisz to, co normalnie jest ukryte przed użytkownikiem i widoczne tylko
+w narzędziach deweloperskich.
+
+## Dla kogo
+
+| Jeśli jesteś… | DevLens da Ci… |
+| --- | --- |
+| **Osobą nietechniczną** — testerem, projektantem, właścicielem aplikacji | Odpowiedź na pytanie „dlaczego ten przycisk jest taki mały?” albo „czy tego da się w ogóle użyć z TalkBack?” — bez proszenia programisty o zrzuty ekranu. |
+| **Deweloperem Androida** | Rzeczywiste `viewId`, klasy widoków, bounds, marginesy i odstępy w dp, drzewo hierarchii oraz gotowy raport JSON/ZIP do zgłoszenia błędu. |
+| **Osobą, która dopiero zaczyna kodować** | Podgląd tego, co robi kod: jak `TextView` wygląda na ekranie, czym są `android:id`, dp i drzewo widoków — na żywej aplikacji, nie na schemacie. |
 
 ## Co potrafi
 
-- **App** — pakiet, wersja, SDK, daty instalacji, uprawnienia, aktywność, okna.
-- **Element** — klasa, `viewId`, tekst, contentDescription, hint, bounds, stany,
-  akcje, zakresy, kolekcje i extras.
-- **Hierarchy** — drzewo widoków z filtrowaniem i nawigacją po rodzicach/dzieciach.
-- **Layout** — heurystyka kontenera, geometria, marginesy oraz mapa wizualna
-  z screenshotem i klikalnymi prostokątami.
-- **Strings** — wszystkie teksty runtime, identyfikatory widoków, duplikaty i długości.
-- **Lint** — offline audyt: małe targety dotyku, brak etykiet, duplikaty ID,
-  elementy poza ekranem i inne.
-- **Podgląd aplikacji** — cały zrzut mieści się w podglądzie, a tap pokazuje
-  szczegóły elementu. Na poziomym tablecie podgląd jest po lewej, a analizator po prawej.
-- **Measure** — odstęp między dwiema krawędziami w dp. Ponowne dotknięcie
-  wybranego elementu odznacza go, a **Reset** czyści parę.
-- **Eksport JSON** — kopiowanie i udostępnianie jako plik; pełny raport ma
-  dodatkowo zapis do pliku.
-- **Screenshot** — przez `AccessibilityService.takeScreenshot` (Android 11+).
+| Funkcja | Co pokazuje | Po co |
+| --- | --- | --- |
+| **App** | Pakiet, wersję, SDK, daty instalacji, uprawnienia, aktywność, okna | Ustalić, z jaką wersją aplikacji rozmawiasz |
+| **Element** | Klasę, `viewId`, tekst, opis dla TalkBack, hint, bounds, stany, akcje i extras | Sprawdzić, jak element nazywa się w kodzie |
+| **Hierarchy** | Drzewo widoków z filtrowaniem i nawigacją rodzic/dziecko | Zobaczyć, kto czym zarządza |
+| **Layout** | Heurystykę kontenera, geometrię, marginesy i mapę wizualną z klikalnymi prostokątami | Znaleźć źródło „rozjechanych” odstępów |
+| **Strings** | Wszystkie teksty runtime, identyfikatory widoków, duplikaty i długości | Wyłapać niespójne etykiety i za długie teksty |
+| **Lint** | Offline audyt: małe pola dotyku, brak etykiet, duplikaty ID, elementy poza ekranem | Znaleźć problemy z dostępnością bez podłączania komputera |
+| **Measure** | Odstęp poziomy i pionowy między dwiema krawędziami, w dp | Odróżnić 8 dp od 12 dp bez zgadywania |
+| **Eksport** | JSON, zrzut PNG albo paczka ZIP z oboma | Dołączyć dowód do zgłoszenia błędu |
 
-## Architektura
+Podgląd skaluje się do ekranu: na telefonie zajmuje całość, a na tablecie
+w poziomie dzieli ekran — zrzut po lewej, analizator po prawej.
 
-```text
-:app                     Hilt application, MainActivity, InspectorActivity
-:core:model              czysty Kotlin: modele, hit-test, lint, layout inference
-:core:data               repozytoria, ustawienia, PackageManager, kontrakty DI
-:core:inspection         AccessibilityNodeInfo -> snapshot, eksport JSON
-:core:designsystem       motyw i komponenty Compose
-:feature:home            ekran startowy + HomeViewModel
-:feature:inspector       ekrany App/Element/Hierarchy/Layout/Strings/Lint
-:service                 AccessibilityService, bubble, Compose overlay, screenshot
-```
+## Pierwsze kroki
 
-- Kotlin 2.2, Jetpack Compose (Material 3), Hilt + KSP, MVVM + StateFlow.
-- Multi-module + version catalog (`gradle/libs.versions.toml`).
-- Overlay hostuje `ComposeView` z własnym `LifecycleOwner`/`SavedStateRegistryOwner`
-  (Java bridge dla Android-only `ViewTree*`).
-- Android Lint i Detekt włączone dla wszystkich modułów.
-- Testy JVM dla logiki domenowej (`:core:model`).
-- Kierunki zależności i przepływ raportu opisuje [architektura](docs/ARCHITECTURE.md).
+Nie musisz znać Androida ani programować. Potrzebujesz telefonu lub tabletu
+z Androidem 8.0 (API 26) albo nowszym.
 
-## Build
+1. **Zainstaluj aplikację.** Pobierz plik APK z zakładki
+   [Releases](../../releases) i otwórz go na urządzeniu. Android zapyta
+   o zgodę na instalację z nieznanego źródła — to normalne przy aplikacjach
+   spoza sklepu Play.
+2. **Otwórz DevLens.** Na ekranie startowym włącz **Floating lens**.
+3. **Włącz usługę dostępności.** DevLens otworzy właściwy ekran ustawień.
+   Wybierz **DevLens**, a potem **Włącz**. Na Androidzie 13+ system może
+   najpierw poprosić o zgodę na „ograniczone ustawienia” w informacjach
+   o aplikacji.
+4. **Wejdź w dowolną aplikację** i dotknij pływającej lupy.
+5. **Dotknij elementu na podglądzie.** Szczegóły pojawią się pod zrzutem,
+   a na tablecie po prawej stronie.
+6. **Wróć do aplikacji** przyciskiem *Back to app*. Lupę wyłączysz znakiem
+   `×`, a przywrócisz przełącznikiem w DevLens.
 
-Potrzebujesz JDK 17 oraz Android SDK z platformą 36 i Build Tools 35.0.0.
-Ścieżkę SDK ustaw przez `ANDROID_HOME` albo prywatny plik `local.properties`.
+> DevLens nie wymaga konta ani połączenia z internetem. Wszystko dzieje się
+> na urządzeniu.
+
+## Przykłady użycia
+
+- **„Ten przycisk jest za mały.”** — Lint pokaże, które pola dotyku mają
+  mniej niż 48 dp, czyli mniej niż zaleca Android.
+- **„Czy to ma opis dla TalkBack?”** — zakładka *Element* pokaże tekst,
+  `contentDescription` i to, czy element jest w ogóle ogłaszany.
+- **„Ile tu jest odstępu?”** — *Measure* zmierzy odległość między dwiema
+  krawędziami i poda wynik w dp.
+- **„Dlaczego ten tekst się ucina?”** — *Strings* pokaże pełną treść i jej
+  długość, a podgląd pokaże realne miejsce na ekranie.
+
+## Dla deweloperów
+
+Wymagania: JDK 17, Android SDK z platformą 36 i Build Tools 35.0.0.
+Ścieżkę SDK ustaw przez `ANDROID_HOME` albo prywatny plik `local.properties`
+(nie trafia do repozytorium).
 
 ```bash
 ./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
 ```
 
-Polecenie uruchamia testy JVM, Detekt i Android Lint oraz buduje debug APK
-w `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions wykonuje tę
-samą kontrolę. [Testy](docs/TESTING.md)
+To polecenie uruchamia testy JVM, Detekt i Android Lint oraz buduje debug APK
+w `app/build/outputs/apk/debug/app-debug.apk`. [Testy](docs/TESTING.md)
 
-## Instalacja i pierwsze uruchomienie
+**Warianty i pakiety:**
 
-1. Zainstaluj APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-2. Otwórz **DevLens DEBUG**. Wersja debug ma pakiet `com.pc.devlens.debug`.
-3. Włącz usługę w **Ustawienia → Dostępność → DevLens DEBUG**.
-   Na Androidzie 13+ może być najpierw potrzebne „Zezwalaj na ustawienia
-   ograniczone” w informacjach o aplikacji.
-4. Otwórz aplikację do analizy i tapnij pływającą lupę.
-5. Tapnij element w podglądzie, żeby wyświetlić jego szczegóły.
+| Wariant | `applicationId` | Nazwa | Kiedy |
+| --- | --- | --- | --- |
+| `debug` | `com.pc.devlens.debug` | DevLens DEBUG | Praca lokalna, instalacja obok wersji produkcyjnej |
+| `release` | `com.pc.devlens` | DevLens | Wydania |
 
-> DevLens nie jest domyślnym asystentem. Nie wymaga Google Play ani konta.
-
-## Jak działa overlay
-
-- Telefon otwiera **pełny podgląd**. Po tapnięciu elementu pokazuje szczegóły
-  poniżej zrzutu. **Full preview** powiększa zrzut z aktualnym zaznaczeniem.
-- Na szerokim ekranie w poziomie tap w podgląd po lewej od razu aktualizuje analizator po prawej.
-- Kliknięcie wiersza w **Hierarchy** podświetla element w podglądzie. Osobny
-  przycisk ze strzałką rozwija lub zwija gałąź.
-- **Zoom in** powiększa zrzut. Przeciągnij go, aby dotrzeć do elementu przy
-  krawędzi, albo wybierz **Fit screen**, żeby wrócić do całego obrazu.
-- **Back to app** wraca do działającej aplikacji. **More → Capture again** pobiera nowy zrzut.
-- `×` przy pływającej lupie ją wyłącza. Przywraca ją przełącznik **Floating lens** w DevLens.
-- **More → Copy JSON** kopiuje raport, a **Share JSON** wysyła plik
-  `devlens-report.json` przez `FileProvider`.
-- **More → Share capture (ZIP)** udostępnia raport i obraz z tego samego przechwycenia.
-- Opcjonalny [lokalny MCP](docs/MCP.md) odczytuje ZIP lub pobiera bieżący ekran
-  z DevLens DEBUG przez ADB. Jego kod znajduje się w osobnym repozytorium.
-- **App info**, **Uninstall** i **Share** zamykają overlay przed otwarciem
-  systemowego ekranu, żeby nie zasłaniać go warstwą accessibility.
-
-## Prywatność i uprawnienia
-
-- DevLens przetwarza dane na urządzeniu. Udostępnienie eksportu uruchamia systemowe menu.
-- `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków na wyraźne żądanie.
-- `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej apki.
-- Screenshot jest opcjonalny i zapisywany w cache aplikacji.
-
-## Ograniczenia
-
-- Android nie udostępnia w accessibility koloru tekstu, rozmiaru fontu ani nazw
-  zasobów stringów aplikacji trzecich; DevLens pokazuje wartości runtime.
-- „Layout” to heurystyka geometrii, nie oryginalny XML/Compose.
-- Screenshot wymaga API 30+; okna `FLAG_SECURE` będą czarne.
-- Compose/Flutter/WebView mogą mieć uproszczone drzewo dostępności.
-- Podgląd używa zamrożonego zrzutu. **Back to app** wraca do działającej aplikacji.
-- Na niektórych ekranach systemowych, np. „Opcje programisty” na Samsungu,
-  Android może zwrócić `root=null`. Drzewo interfejsu jest wtedy niedostępne.
-- Na Samsungu Edge Panel jest mikro-oknem; DevLens odfiltrowuje okna poniżej
-  3% ekranu, żeby nie analizować przypadkowego overlayu.
-- „Open full report” w Home otwiera opcjonalny statyczny raport z zapisem JSON;
-  główna inspekcja odbywa się w overlayu.
-
-## Debug (tylko build debug)
+Debug ma dodatkowo odbiornik ADB do wywoływania inspekcji z komputera:
 
 ```bash
 adb shell am broadcast -a com.pc.devlens.DEBUG_PICK \
@@ -119,8 +108,65 @@ adb shell am broadcast -a com.pc.devlens.DEBUG_OPEN_REPORT \
   -n com.pc.devlens.debug/com.pc.devlens.debug.DebugReceiver
 ```
 
-## Dokumentacja
+**Stos:** Kotlin 2.2, Jetpack Compose (Material 3), Hilt + KSP, MVVM +
+StateFlow, multi-module z version catalog, Android Lint i Detekt.
 
-- `docs/TESTING.md` — dowody i komendy testowe.
-- `docs/MCP.md` — eksport przechwycenia do lokalnego MCP na Macu.
-- `PLAN.md` — checklista i status prac.
+```text
+:app                     Hilt application, MainActivity, InspectorActivity
+:core:model              czysty Kotlin: modele, hit-test, lint, layout inference
+:core:data               repozytoria, ustawienia, PackageManager, kontrakty DI
+:core:inspection         AccessibilityNodeInfo -> snapshot, eksport JSON/ZIP
+:core:designsystem       motyw i komponenty Compose
+:feature:home            ekran startowy + HomeViewModel
+:feature:inspector       ekrany App/Element/Hierarchy/Layout/Strings/Lint
+:service                 AccessibilityService, bubble, Compose overlay, screenshot
+```
+
+Kierunki zależności i przepływ raportu opisuje
+[architektura](docs/ARCHITECTURE.md). Wydania buduje i publikuje
+[GitHub Actions](.github/workflows/release.yml) — szczegóły w
+[RELEASING](docs/RELEASING.md).
+
+### Chcesz zajrzeć do kodu?
+
+- `:core:model` to najprostsze miejsce na start — czysty Kotlin bez Androida,
+  z testami, które pokazują, co robią funkcje.
+- `:feature:inspector` pokazuje, jak model trafia na ekran w Compose.
+- `:service` odpowiada za lupę, przechwycenie ekranu i nakładkę.
+
+## Bezpieczeństwo i prywatność
+
+- DevLens przetwarza dane wyłącznie na urządzeniu i nie wysyła ich do sieci.
+- `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków, uruchamiany dopiero
+  po dotknięciu lupy. DevLens nie zbiera danych w tle.
+- `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej aplikacji.
+- Zrzut ekranu jest opcjonalny i trafia do pamięci podręcznej aplikacji.
+- Eksport uruchamia systemowe okno udostępniania — sam wybierasz odbiorcę.
+- Repozytorium nie zawiera kluczy, keystore'ów ani plików `local.properties`.
+
+## Czego DevLens nie zrobi
+
+- Nie odczyta koloru tekstu, rozmiaru fontu ani nazw zasobów stringów
+  z aplikacji trzecich — Android nie udostępnia ich przez accessibility.
+- „Layout” to heurystyka geometrii, nie oryginalny XML ani kod Compose.
+- Zrzut ekranu wymaga Androida 11+; okna z `FLAG_SECURE` będą czarne.
+- Aplikacje Compose, Flutter i WebView mogą mieć uproszczone drzewo dostępności.
+- Na niektórych ekranach systemowych Android zwraca `root=null` — wtedy
+  drzewa interfejsu po prostu nie ma.
+- Podgląd jest zamrożonym zrzutem. *Back to app* wraca do żywej aplikacji.
+
+## Słowniczek
+
+- **Accessibility (dostępność)** — systemowy mechanizm Androida, który pozwala
+  aplikacjom czytać strukturę ekranu, żeby np. TalkBack mógł ją przeczytać.
+- **`viewId`** — nazwa elementu w kodzie, np. `android:id/title`.
+- **dp** — niezależna od gęstości jednostka miary Androida. 48 dp to mniej
+  więcej 48 „punktów” niezależnie od tego, czy ekran jest gęsty, czy nie.
+- **Hierarchia** — drzewo: ekran zawiera kontenery, a kontenery zawierają
+  elementy. DevLens pokazuje to drzewo dosłownie.
+- **TalkBack** — czytnik ekranu Androida dla osób niewidomych i słabowidzących.
+
+## Licencja
+
+[MIT](LICENSE). Możesz używać, zmieniać i publikować kod, zachowując informację
+o autorze.
