@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0
+
+Features
+
+• Measure shows edge offsets (left, right, top, bottom) between the two selected elements, so alignment is visible at a glance.
+• Element page adds Prev and Next to move between sibling views next to Parent and First child.
+• A third tap in Measure compares against the first element instead of being ignored.
+
+Fixes
+
+• The Measure bar explains what the edge values mean.
+
 ## 1.3.0
 
 Features

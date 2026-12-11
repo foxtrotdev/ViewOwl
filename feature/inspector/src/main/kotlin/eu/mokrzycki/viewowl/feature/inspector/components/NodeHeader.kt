@@ -24,6 +24,8 @@ fun NodeHeader(
     node: NodeSnapshot,
     modifier: Modifier = Modifier,
     onParent: (() -> Unit)? = null,
+    onPreviousSibling: (() -> Unit)? = null,
+    onNextSibling: (() -> Unit)? = null,
     onSelectChild: ((Int) -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -64,7 +66,7 @@ fun NodeHeader(
             if (node.selected) Tag("selected", MaterialTheme.colorScheme.tertiary)
             if (!node.visible) Tag("invisible", MaterialTheme.colorScheme.error)
         }
-        if (onParent != null || onSelectChild != null) {
+        if (onParent != null || onSelectChild != null || onPreviousSibling != null || onNextSibling != null) {
             Spacer(Modifier.height(4.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -72,6 +74,12 @@ fun NodeHeader(
             ) {
                 if (onParent != null) {
                     InspectorActionButton("Parent", onParent)
+                }
+                if (onPreviousSibling != null) {
+                    InspectorActionButton("Prev", onPreviousSibling)
+                }
+                if (onNextSibling != null) {
+                    InspectorActionButton("Next", onNextSibling)
                 }
                 if (onSelectChild != null) {
                     val firstChild = node.children.firstOrNull { it.visible }

@@ -29,3 +29,24 @@ data class ElementGap(val fromX: Int, val fromY: Int, val toX: Int, val toY: Int
         }
     }
 }
+
+/**
+ * Edge deltas of the second element relative to the first, in pixels.
+ * Zero means the edges are aligned; the sign shows the direction.
+ */
+data class EdgeOffsets(val left: Int, val right: Int, val top: Int, val bottom: Int) {
+    val alignedLeft: Boolean get() = left == 0
+    val alignedRight: Boolean get() = right == 0
+    val alignedTop: Boolean get() = top == 0
+    val alignedBottom: Boolean get() = bottom == 0
+}
+
+fun edgeOffsets(first: IntRect, second: IntRect): EdgeOffsets? {
+    if (first.isEmpty || second.isEmpty) return null
+    return EdgeOffsets(
+        left = second.left - first.left,
+        right = second.right - first.right,
+        top = second.top - first.top,
+        bottom = second.bottom - first.bottom,
+    )
+}

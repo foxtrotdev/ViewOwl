@@ -1,7 +1,9 @@
 package eu.mokrzycki.viewowl.core.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ElementGapTest {
@@ -41,5 +43,37 @@ class ElementGapTest {
             assertEquals(0, gap.verticalPx)
         }
         assertNull(ElementGap.between(first, IntRect.EMPTY))
+    }
+
+    @Test
+    fun `edge offsets are relative to the first element`() {
+        val first = IntRect(10, 20, 60, 70)
+        val second = IntRect(10, 32, 68, 80)
+        val offsets = requireNotNull(edgeOffsets(first, second))
+
+        assertEquals(0, offsets.left)
+        assertEquals(8, offsets.right)
+        assertEquals(12, offsets.top)
+        assertEquals(10, offsets.bottom)
+        assertTrue(offsets.alignedLeft)
+        assertFalse(offsets.alignedRight)
+    }
+
+    @Test
+    fun `edge offsets report negative values when the second element is above`() {
+        val first = IntRect(30, 100, 90, 140)
+        val second = IntRect(20, 60, 90, 100)
+        val offsets = requireNotNull(edgeOffsets(first, second))
+
+        assertEquals(-10, offsets.left)
+        assertEquals(0, offsets.right)
+        assertEquals(-40, offsets.top)
+        assertEquals(-40, offsets.bottom)
+    }
+
+    @Test
+    fun `edge offsets need two non empty rectangles`() {
+        assertNull(edgeOffsets(IntRect(0, 0, 10, 10), IntRect.EMPTY))
+        assertNull(edgeOffsets(IntRect.EMPTY, IntRect(0, 0, 10, 10)))
     }
 }

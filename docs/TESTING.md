@@ -92,3 +92,11 @@ The [Release workflow](../.github/workflows/release.yml) also verifies
 releases. A `vX.Y.Z` tag runs `check`, `lintRelease`, and
 `assembleRelease`, then publishes the result to GitHub Releases. See the
 [release guide](RELEASING.md) for details.
+
+
+3. Select **Measure**. Select two elements: the bar shows the horizontal and
+   vertical gap plus left/right/top/bottom edge offsets (0 means aligned).
+   Zoom the preview and check that the values survive. Tap a third element and
+   the measurement re-anchors to the first one.
+4. In **Element**, use **Next** and **Prev** to move between siblings; the
+   buttons appear only when a sibling exists.

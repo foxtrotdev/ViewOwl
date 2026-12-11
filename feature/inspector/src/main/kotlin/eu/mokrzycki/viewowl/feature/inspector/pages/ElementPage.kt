@@ -48,6 +48,10 @@ fun ElementPage(
 
     val parent = snapshot.findNode(node.parentUid)
     val window = snapshot.windows.getOrNull(node.windowIndex)
+    val siblings = parent?.children.orEmpty().filter { it.visible }
+    val siblingIndex = siblings.indexOfFirst { it.uid == node.uid }
+    val previousSibling = siblings.getOrNull(siblingIndex - 1)
+    val nextSibling = siblings.getOrNull(siblingIndex + 1)
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -59,6 +63,8 @@ fun ElementPage(
                 NodeHeader(
                     node = node,
                     onParent = parent?.let { { onSelect(it.uid) } },
+                    onPreviousSibling = previousSibling?.let { sibling -> { onSelect(sibling.uid) } },
+                    onNextSibling = nextSibling?.let { sibling -> { onSelect(sibling.uid) } },
                     onSelectChild = { onSelect(it) },
                 )
                 Spacer(Modifier.height(8.dp))
