@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,8 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.R as DesignSystemR
@@ -48,6 +47,8 @@ import eu.mokrzycki.viewowl.core.designsystem.theme.MonoStyle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private val HomeContentMaxWidth = 720.dp
 
 @Composable
 fun HomeScreen(
@@ -67,13 +68,16 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            HomeHeader(state = state, onRefresh = onRefresh)
+            Column {
+                HomeHeader(state = state, onRefresh = onRefresh)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding)
-                .wrapContentWidth().widthIn(max = 720.dp).fillMaxWidth(),
-            contentPadding = PaddingValues(16.dp),
+                .wrapContentWidth().widthIn(max = HomeContentMaxWidth).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
@@ -182,16 +186,15 @@ private fun HomeHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .wrapContentWidth().widthIn(max = HomeContentMaxWidth).fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "ViewOwl",
             style = MaterialTheme.typography.titleLarge,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
