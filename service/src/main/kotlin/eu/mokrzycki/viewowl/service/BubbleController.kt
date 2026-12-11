@@ -80,14 +80,17 @@ class BubbleController(
 
     private fun buildView(): LinearLayout {
         val accent = service.getColor(DesignSystemR.color.viewowl_amber)
-        val foreground = service.getColor(DesignSystemR.color.viewowl_gray)
+        val ink = service.getColor(DesignSystemR.color.viewowl_gray)
+        // Te same proporcje co karty w apce: subtelna obwódka, akcent tylko na ikonie.
+        val outline = ink.withAlpha(OUTLINE_ALPHA)
+        val secondary = ink.withAlpha(SECONDARY_ALPHA)
         return LinearLayout(service).apply {
             orientation = LinearLayout.HORIZONTAL
-            elevation = dp(8).toFloat()
+            elevation = dp(10).toFloat()
             background = GradientDrawable().apply {
                 cornerRadius = dp(BUTTON_SIZE / 2).toFloat()
                 setColor(service.getColor(DesignSystemR.color.viewowl_navy))
-                setStroke(dp(1), accent)
+                setStroke(dp(1), outline)
             }
             addView(ImageView(service).apply {
                 setImageResource(R.drawable.ic_lens_bubble)
@@ -101,7 +104,7 @@ class BubbleController(
             }, LinearLayout.LayoutParams(dp(BUTTON_SIZE), dp(BUTTON_SIZE)))
             addView(ImageView(service).apply {
                 setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
-                imageTintList = ColorStateList.valueOf(foreground)
+                imageTintList = ColorStateList.valueOf(secondary)
                 contentDescription = service.getString(R.string.hide_floating_lens)
                 tooltipText = contentDescription
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -197,8 +200,16 @@ class BubbleController(
     private fun dp(value: Int): Int =
         (value * service.resources.displayMetrics.density).roundToInt()
 
+    private fun Int.withAlpha(alpha: Int): Int = (this and 0x00FFFFFF) or (alpha shl 24)
+
     private companion object {
         const val BUTTON_SIZE = 48
         const val DOCK_WIDTH = BUTTON_SIZE * 2
+
+        /** 24% — odpowiednik outlineVariant w kartach aplikacji. */
+        const val OUTLINE_ALPHA = 0x3D
+
+        /** 72% — ikona zamknięcia jest drugorzędna wobec lupy. */
+        const val SECONDARY_ALPHA = 0xB8
     }
 }
