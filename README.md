@@ -66,9 +66,11 @@ z Androidem 8.0 (API 26) albo nowszym.
    a na tablecie po prawej stronie.
 6. **Wróć do aplikacji** przyciskiem *Back to app*. Lupę wyłączysz znakiem
    `×`, a przywrócisz przełącznikiem w ViewOwl.
+7. **Aktualizacje.** Karta **Updates** sprawdza GitHub Releases i pobiera
+   nowszą wersję bez szukania APK w przeglądarce.
 
-> ViewOwl nie wymaga konta ani połączenia z internetem. Wszystko dzieje się
-> na urządzeniu.
+> ViewOwl nie wymaga konta. Inspekcja działa offline — internet jest potrzebny
+> tylko do sprawdzenia aktualizacji.
 
 ## Przykłady użycia
 
@@ -171,6 +173,13 @@ Kierunki zależności i przepływ raportu opisuje
 - **Hierarchia** — drzewo: ekran zawiera kontenery, a kontenery zawierają
   elementy. ViewOwl pokazuje to drzewo dosłownie.
 - **TalkBack** — czytnik ekranu Androida dla osób niewidomych i słabowidzących.
+
+## Współpraca
+
+- Zgłoszenia: [Issues](../../issues) — szablony dla błędu i pomysłu.
+- Zasady zmian w kodzie: [CONTRIBUTING](CONTRIBUTING.md).
+- Problemy bezpieczeństwa zgłaszaj prywatnie: [SECURITY](SECURITY.md).
+- Repozytorium: [github.com/foxtrotdev/viewowl](https://github.com/foxtrotdev/viewowl).
 
 ## Licencja
 
