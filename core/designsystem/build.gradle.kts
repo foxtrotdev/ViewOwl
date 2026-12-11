@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "m.mokrzycki.viewowl.core.designsystem"
+    namespace = "eu.mokrzycki.viewowl.core.designsystem"
     compileSdk = 36
 
     defaultConfig {

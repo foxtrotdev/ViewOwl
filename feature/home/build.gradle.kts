@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "m.mokrzycki.viewowl.feature.home"
+    namespace = "eu.mokrzycki.viewowl.feature.home"
     compileSdk = 36
 
     defaultConfig {

@@ -25,9 +25,9 @@ rows() {
 }
 
 # On the Pixel 8, select Mobile network security in the Settings preview first.
-device shell am start -W -n m.mokrzycki.viewowl.debug/m.mokrzycki.viewowl.MainActivity >/dev/null
-device shell am broadcast --receiver-foreground -a m.mokrzycki.viewowl.DEBUG_OPEN_REPORT \
-    -n m.mokrzycki.viewowl.debug/m.mokrzycki.viewowl.debug.DebugReceiver >/dev/null
+device shell am start -W -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.MainActivity >/dev/null
+device shell am broadcast --receiver-foreground -a eu.mokrzycki.viewowl.DEBUG_OPEN_REPORT \
+    -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug.DebugReceiver >/dev/null
 dump report
 tap "$(value report '(//*[translate(@text,"abcdefghijklmnopqrstuvwxyz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")="HIERARCHY"])[1]/@bounds')"
 dump open
