@@ -3,15 +3,23 @@
 **See beyond the screen.** ViewOwl is an interface inspector for Android. Tap an
 element to see its view class, position, size, and accessibility details.
 
-<p align="center">
-  <img src="docs/images/phone.png" width="290"
-       alt="ViewOwl on a phone measuring a vertical gap of 53.3 dp between two elements in Settings">
-  <img src="docs/images/tablet.png" width="540"
-       alt="ViewOwl on a tablet with the screen preview on the left and selected element details on the right">
-</p>
+[![Android CI](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml/badge.svg)](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-FCA311)](LICENSE)
+[![minSdk 26](https://img.shields.io/badge/minSdk-26-3DDC84)](https://developer.android.com/about/versions/oreo)
+[![Kotlin 2.2](https://img.shields.io/badge/Kotlin-2.2-7F52FF)](https://kotlinlang.org)
+
+<img src="docs/images/hero.png"
+     alt="ViewOwl on a phone and a tablet: home screen and the inspector with a selected element">
 
 Inspection runs locally on your phone or tablet. A standard Android device is
 enough, with no account, cloud service, or root access required.
+
+## See it in action
+
+<p align="center">
+  <img src="docs/images/demo.gif" width="320"
+       alt="Tapping the floating lens, selecting an element and reading its details in ViewOwl">
+</p>
 
 ## How it works
 
@@ -26,6 +34,17 @@ inspector exposes the view structure and properties Android makes available.
 | **Testers, designers, and app owners** | Check why a button feels small or whether TalkBack can identify it, directly on the device. |
 | **Android developers** | Inspect view IDs, classes, bounds, margins, spacing in dp, and the view hierarchy. Attach a JSON or ZIP report to a bug. |
 | **People learning Android development** | See what a `TextView`, an `android:id`, dp, and a view tree look like in a running app. |
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/home.png" width="280" alt="Home screen with setup, floating lens and updates">
+  <img src="docs/images/inspector.png" width="280" alt="Inspector over Settings with the selected LinearLayout">
+  <img src="docs/images/phone.png" width="280" alt="Measure mode showing a 53.3 dp vertical gap between two rows">
+</p>
+<p align="center">
+  <img src="docs/images/tablet.png" width="720" alt="Tablet landscape: screen preview on the left, inspector on the right">
+</p>
 
 ## Features
 
