@@ -77,7 +77,7 @@ jobs:
           VIEWOWL_KEY_ALIAS: ${{ secrets.VIEWOWL_KEY_ALIAS }}
           VIEWOWL_KEY_PASSWORD: ${{ secrets.VIEWOWL_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon check :app:lintRelease :app:assembleRelease
+          ./scripts/build-apks.sh
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/viewowl-${TAG#v}.apk"
           (cd dist && sha256sum "viewowl-${TAG#v}.apk" > SHA256SUMS)
@@ -85,7 +85,7 @@ jobs:
       - name: Verify APK signature
         run: |
           apksigner="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
-          "$apksigner" verify --print-certs "dist/viewowl-${TAG#v}.apk" | head -5
+          "$apksigner" verify --print-certs "dist/viewowl-${TAG#v}.apk"
 
       - name: Extract release notes
         run: |

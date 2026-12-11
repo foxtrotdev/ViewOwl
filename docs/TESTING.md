@@ -3,11 +3,11 @@
 ## Tests and static analysis
 
 ```sh
-./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
+./scripts/build-apks.sh
 ```
 
 This runs JVM tests, Detekt, and Android Lint for the debug and release
-variants. The debug APK is written to `app/build/outputs/apk/debug/`.
+variants and builds both APKs under `app/build/outputs/apk/`.
 [Android CI](../.github/workflows/android.yml) runs the same checks.
 
 A separate CI job uses Gitleaks to scan the entire Git history. These

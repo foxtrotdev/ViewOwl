@@ -6,7 +6,7 @@ element to see its view class, position, size, and accessibility details.
 [![Android CI](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml/badge.svg)](https://github.com/foxtrotdev/viewowl/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-FCA311)](LICENSE)
 [![minSdk 26](https://img.shields.io/badge/minSdk-26-3DDC84)](https://developer.android.com/about/versions/oreo)
-[![Kotlin 2.2](https://img.shields.io/badge/Kotlin-2.2-7F52FF)](https://kotlinlang.org)
+[![Latest release](https://img.shields.io/github/v/release/foxtrotdev/ViewOwl)](https://github.com/foxtrotdev/ViewOwl/releases)
 
 <p align="center">
   <img src="docs/images/home.png" width="200" alt="ViewOwl setup and floating lens setting on a phone">
@@ -110,11 +110,15 @@ Install JDK 17, Android SDK Platform 36, and Build Tools 35.0.0. Set
 `local.properties` file.
 
 ```bash
-./gradlew --no-daemon check :app:lintRelease :app:assembleDebug
+./scripts/build-apks.sh
 ```
 
-This command runs JVM tests, Detekt, and Android Lint and builds
-`app/build/outputs/apk/debug/app-debug.apk`. [Testing](docs/TESTING.md)
+The script runs JVM tests, Detekt and Android Lint, builds both APKs under
+`app/build/outputs/apk/`, and prints their SHA-256 checksums. Download
+`viewowl-debug` for a development install or `viewowl-release-unsigned` to
+inspect the release build from a completed [Android CI run](https://github.com/foxtrotdev/ViewOwl/actions/workflows/android.yml).
+For an installable signed release, use [Releases](https://github.com/foxtrotdev/ViewOwl/releases).
+The debug APK also supports live inspection with [ViewOwl MCP](https://github.com/foxtrotdev/viewowl-mcp).
 
 | Variant | `applicationId` | App name | Use |
 | --- | --- | --- | --- |
