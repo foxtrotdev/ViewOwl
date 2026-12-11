@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +22,7 @@ import com.pc.devlens.core.designsystem.components.SectionCard
 import com.pc.devlens.core.designsystem.components.Tag
 import com.pc.devlens.core.model.InspectionSnapshot
 import com.pc.devlens.core.model.NodeSnapshot
+import com.pc.devlens.feature.inspector.components.InspectorActionButton
 import com.pc.devlens.feature.inspector.components.NodeHeader
 import com.pc.devlens.feature.inspector.copyText
 import com.pc.devlens.feature.inspector.dp
@@ -63,17 +62,18 @@ fun ElementPage(
                     onSelectChild = { onSelect(it) },
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    InspectorActionButton("Copy all") {
                         copyText(context, "DevLens element", node.asText(snapshot))
-                    }) {
-                        Text("Copy all")
                     }
-                    TextButton(onClick = { copyText(context, "View id", node.viewId.orEmpty()) }) {
-                        Text("Copy id")
+                    InspectorActionButton("Copy id") {
+                        copyText(context, "View id", node.viewId.orEmpty())
                     }
-                    TextButton(onClick = { copyText(context, "Text", node.textOrDescription.orEmpty()) }) {
-                        Text("Copy text")
+                    InspectorActionButton("Copy text") {
+                        copyText(context, "Text", node.textOrDescription.orEmpty())
                     }
                 }
             }

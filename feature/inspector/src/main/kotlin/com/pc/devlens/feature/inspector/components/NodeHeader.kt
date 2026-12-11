@@ -2,15 +2,14 @@ package com.pc.devlens.feature.inspector.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,18 +66,17 @@ fun NodeHeader(
         }
         if (onParent != null || onSelectChild != null) {
             Spacer(Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (onParent != null) {
-                    TextButton(onClick = onParent, modifier = Modifier.padding(0.dp)) {
-                        Text("Parent")
-                    }
+                    InspectorActionButton("Parent", onParent)
                 }
                 if (onSelectChild != null) {
                     val firstChild = node.children.firstOrNull { it.visible }
                     if (firstChild != null) {
-                        TextButton(onClick = { onSelectChild(firstChild.uid) }) {
-                            Text("First child")
-                        }
+                        InspectorActionButton("First child") { onSelectChild(firstChild.uid) }
                     }
                 }
             }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+Nowości
+
+• Pomiar poziomego i pionowego odstępu między elementami w dp.
+• Ponowne dotknięcie odznacza jeden element i pozwala dobrać drugi.
+
+Poprawki
+
+• Dotknięcie pustego miejsca w wierszu może wskazać etykietę na tej samej wysokości.
+• Akcje nawigacji i kopiowania w karcie elementu mają czytelne obramowanie.
+
 ## 1.1.0
 
 Nowości
