@@ -95,7 +95,7 @@ class BubbleController(
                 setStroke(dp(1), outline)
             }
             addView(ImageView(service).apply {
-                setImageResource(R.drawable.ic_lens_bubble)
+                setImageResource(DesignSystemR.drawable.ic_search)
                 imageTintList = ColorStateList.valueOf(accent)
                 contentDescription = service.getString(R.string.inspect_screen)
                 tooltipText = contentDescription
@@ -105,7 +105,7 @@ class BubbleController(
                 setOnTouchListener(DragTouchListener())
             }, LinearLayout.LayoutParams(dp(BUTTON_SIZE), dp(BUTTON_SIZE)))
             addView(ImageView(service).apply {
-                setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                setImageResource(DesignSystemR.drawable.ic_close)
                 imageTintList = ColorStateList.valueOf(secondary)
                 contentDescription = service.getString(R.string.hide_floating_lens)
                 tooltipText = contentDescription

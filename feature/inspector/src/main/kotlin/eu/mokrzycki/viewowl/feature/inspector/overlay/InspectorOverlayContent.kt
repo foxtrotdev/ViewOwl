@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
@@ -29,8 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.theme.ViewOwlTheme
+import eu.mokrzycki.viewowl.core.designsystem.R as DesignSystemR
 import eu.mokrzycki.viewowl.core.inspection.InspectionJsonExporter
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
 import eu.mokrzycki.viewowl.core.model.NodeSnapshot
@@ -155,7 +159,9 @@ private fun InspectorToolbar(
             }
         }
         Box {
-            TextButton(onClick = { menuOpen = true }) { Text("More") }
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(painterResource(DesignSystemR.drawable.ic_more_vert), contentDescription = "More options")
+            }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(text = { Text("Capture again") }, onClick = {
                     menuOpen = false

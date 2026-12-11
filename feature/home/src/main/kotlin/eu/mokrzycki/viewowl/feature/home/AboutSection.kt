@@ -72,7 +72,7 @@ fun AboutSection(
                     Text("Third-party", style = MaterialTheme.typography.titleSmall)
                     Text(
                         text = "Kotlin, Kotlin Coroutines, AndroidX, Jetpack Compose, " +
-                            "Material 3 and Hilt (Dagger) are licensed under the " +
+                            "Material 3, Google Material Icons and Hilt (Dagger) are licensed under the " +
                             "Apache License 2.0.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
