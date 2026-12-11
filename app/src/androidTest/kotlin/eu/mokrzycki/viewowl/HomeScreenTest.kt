@@ -3,6 +3,7 @@ package eu.mokrzycki.viewowl
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -157,6 +158,15 @@ class HomeScreenTest {
     }
 
     @Test
+    fun tappingTheLensSettingTogglesIt() {
+        var enabled = true
+        show(HomeUiState(bubbleEnabled = true), onToggleBubble = { enabled = it })
+
+        compose.onNode(hasText("Show lens over other apps") and isToggleable()).performClick()
+        assertTrue(!enabled)
+    }
+
+    @Test
     fun waitsForServiceBeforeReportingReady() {
         show(HomeUiState(accessibilityEnabled = true, controllerConnected = false))
 
@@ -173,6 +183,7 @@ class HomeScreenTest {
     private fun show(
         state: HomeUiState,
         onDownloadUpdate: () -> Unit = {},
+        onToggleBubble: (Boolean) -> Unit = {},
     ) {
         compose.setContent {
             ViewOwlTheme {
@@ -180,7 +191,7 @@ class HomeScreenTest {
                     state = state,
                     onRefresh = {},
                     onOpenAccessibilitySettings = {},
-                    onToggleBubble = {},
+                    onToggleBubble = onToggleBubble,
                     onStartPick = {},
                     onOpenLastInspection = {},
                     onCheckUpdates = {},
