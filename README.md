@@ -40,6 +40,7 @@ inspector exposes the view structure and properties Android makes available.
 | **Measure** | Horizontal and vertical gaps between two edges, in dp | Check whether a gap is 8 dp or 12 dp |
 | **Export** | JSON, a PNG screenshot, or a ZIP with both | Attach evidence to a bug report |
 | **Updates** | A check for newer versions on GitHub Releases, plus download and installation | Update ViewOwl from within the app |
+| **About** | Version, the MIT licence and third-party credits | Meet licence terms and show the source |
 
 The preview can fill a phone screen. On a landscape tablet, the screenshot
 appears on the left and the inspector on the right.
