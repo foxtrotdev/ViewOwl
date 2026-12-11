@@ -19,7 +19,7 @@ android {
     }
 
     // CI provides the release keystore path and passwords through environment variables.
-    // Lokalny build bez tych zmiennych daje APK niepodpisany, jak dotychczas.
+    // A local build without them still produces an unsigned APK.
     val releaseKeystore = System.getenv("VIEWOWL_KEYSTORE_PATH")
     if (releaseKeystore != null) {
         signingConfigs {
