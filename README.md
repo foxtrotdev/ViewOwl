@@ -42,6 +42,7 @@ w narzędziach deweloperskich.
 | **Lint** | Offline audyt: małe pola dotyku, brak etykiet, duplikaty ID, elementy poza ekranem | Znaleźć problemy z dostępnością bez podłączania komputera |
 | **Measure** | Odstęp poziomy i pionowy między dwiema krawędziami, w dp | Odróżnić 8 dp od 12 dp bez zgadywania |
 | **Eksport** | JSON, zrzut PNG albo paczka ZIP z oboma | Dołączyć dowód do zgłoszenia błędu |
+| **Aktualizacje** | Sprawdzenie GitHub Releases, pobranie i instalacja nowszej wersji | Być na bieżąco bez szukania APK po sieci |
 
 Podgląd skaluje się do ekranu: na telefonie zajmuje całość, a na tablecie
 w poziomie dzieli ekran — zrzut po lewej, analizator po prawej.
@@ -137,7 +138,11 @@ Kierunki zależności i przepływ raportu opisuje
 
 ## Bezpieczeństwo i prywatność
 
-- ViewOwl przetwarza dane wyłącznie na urządzeniu i nie wysyła ich do sieci.
+- Inspekcja działa na urządzeniu i nie wysyła danych aplikacji do sieci.
+- Jedyne połączenie sieciowe to sprawdzenie wydań na GitHubie: aplikacja pyta
+  `api.github.com` o najnowszy tag i pobiera APK wyłącznie po Twoim dotknięciu.
+- Przed instalacją pobrany plik musi zgadzać się z sumą SHA-256 z wydania
+  i z podpisem zainstalowanej aplikacji; inaczej jest usuwany.
 - `BIND_ACCESSIBILITY_SERVICE` — odczyt drzewa widoków, uruchamiany dopiero
   po dotknięciu lupy. ViewOwl nie zbiera danych w tle.
 - `QUERY_ALL_PACKAGES` — wyłącznie lokalne metadane inspekowanej aplikacji.

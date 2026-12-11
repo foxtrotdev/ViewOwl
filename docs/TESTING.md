@@ -40,6 +40,18 @@ Pixel 8. Skrypty używają jego współrzędnych dotyku.
 
 Zrzuty i raporty z testów urządzeniowych zapisuj w ignorowanym `captures/`.
 
+## Test aktualizacji
+
+1. Otwórz ViewOwl na urządzeniu z internetem. Karta **Updates** pokazuje
+   zainstalowaną wersję oraz wynik sprawdzenia GitHub Releases.
+2. Gdy repozytorium nie ma wydań, komunikat brzmi **No releases published yet**.
+   Po opublikowaniu nowszego tagu pojawia się **Download update**.
+3. Dotknij **Download update** i sprawdź pasek postępu. Po pobraniu przycisk
+   zmienia się w **Install update**, a Android prosi o zgodę na instalację.
+4. Plik z niezgodną sumą SHA-256 albo innym podpisem jest usuwany i pokazuje
+   błąd — bez pytania o instalację.
+5. **GitHub** i **Open GitHub** otwierają repozytorium w przeglądarce.
+
 Wydania sprawdza dodatkowo workflow [Release](../.github/workflows/release.yml):
 tag `vX.Y.Z` uruchamia `check`, `lintRelease` i `assembleRelease`, a wynik
 trafia do GitHub Releases. Opis procesu: [RELEASING](RELEASING.md).

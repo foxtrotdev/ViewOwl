@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+Nowości
+
+• Sprawdzanie aktualizacji i instalacja nowej wersji prosto z GitHub Releases.
+• Link do repozytorium GitHub na ekranie startowym.
+• Pobrany plik jest sprawdzany sumą SHA-256 i zgodnością podpisu, zanim Android zapyta o instalację.
+
+Poprawki
+
+• Ekran startowy pokazuje, że jedyne połączenie sieciowe to sprawdzenie wydań na GitHubie.
+
 ## 1.2.0
 
 Nowości

@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -44,6 +47,10 @@ fun HomeScreen(
     onToggleBubble: (Boolean) -> Unit,
     onStartPick: () -> Unit,
     onOpenLastInspection: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onDownloadUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onOpenGithub: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -192,18 +199,131 @@ fun HomeScreen(
             }
 
             item {
+                UpdatesSection(
+                    state = state,
+                    onCheckUpdates = onCheckUpdates,
+                    onDownloadUpdate = onDownloadUpdate,
+                    onInstallUpdate = onInstallUpdate,
+                    onOpenGithub = onOpenGithub,
+                )
+            }
+
+            item {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                     Text(
-                        text = "No billing • No trial • No network",
+                        text = "No billing • No trial • No tracking",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Data is processed locally and only when you invoke the picker.",
+                        text = "Data stays on your device. The updater contacts GitHub only to look for releases.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdatesSection(
+    state: HomeUiState,
+    onCheckUpdates: () -> Unit,
+    onDownloadUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onOpenGithub: () -> Unit,
+) {
+    SectionCard(title = "Updates") {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Installed ${state.currentVersion}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = onOpenGithub) { Text("GitHub") }
+        }
+        Spacer(Modifier.height(6.dp))
+        when (val update = state.update) {
+            UpdateUiState.Idle -> {
+                Text(
+                    text = "Check whether a newer build is published on GitHub.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = onCheckUpdates) { Text("Check for updates") }
+            }
+
+            UpdateUiState.Checking -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Text("Checking GitHub…", style = MaterialTheme.typography.bodySmall)
+            }
+
+            is UpdateUiState.UpToDate -> Text(
+                text = "You are on the latest version.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            is UpdateUiState.Available -> {
+                Text(
+                    text = "Version ${update.version} is available (${formatSize(update.sizeBytes)}).",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (update.notes.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = update.notes.take(280),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = onDownloadUpdate) { Text("Download update") }
+            }
+
+            is UpdateUiState.Downloading -> {
+                Text(
+                    text = "Downloading… ${(update.progress * 100).toInt()}%",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { update.progress },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            is UpdateUiState.Ready -> {
+                Text(
+                    text = "Version ${update.version} is downloaded and verified.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = onInstallUpdate) { Text("Install update") }
+                    OutlinedButton(onClick = onCheckUpdates) { Text("Check again") }
+                }
+            }
+
+            is UpdateUiState.Failed -> {
+                Text(
+                    text = update.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = onCheckUpdates) { Text("Retry") }
+                    OutlinedButton(onClick = onOpenGithub) { Text("Open GitHub") }
                 }
             }
         }
@@ -228,3 +348,6 @@ private fun Step(number: Int, text: String) {
 
 private fun formatTime(timestamp: Long): String =
     SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
+
+private fun formatSize(bytes: Long): String =
+    if (bytes <= 0) "size unknown" else String.format(Locale.US, "%.1f MB", bytes / 1024.0 / 1024.0)

@@ -11,6 +11,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pc.viewowl.core.data.InspectorController
 import com.pc.viewowl.core.designsystem.theme.ViewOwlTheme
@@ -39,6 +40,10 @@ class MainActivity : ComponentActivity() {
                     onToggleBubble = viewModel::setBubbleEnabled,
                     onStartPick = ::startPick,
                     onOpenLastInspection = ::openInspector,
+                    onCheckUpdates = viewModel::checkForUpdates,
+                    onDownloadUpdate = viewModel::downloadUpdate,
+                    onInstallUpdate = viewModel::installUpdate,
+                    onOpenGithub = ::openGithub,
                 )
             }
         }
@@ -75,5 +80,15 @@ class MainActivity : ComponentActivity() {
 
     private fun openInspector() {
         startActivity(Intent(this, InspectorActivity::class.java))
+    }
+
+    private fun openGithub() {
+        val url = viewModel.uiState.value.githubUrl.ifEmpty { "https://github.com/foxtrotdev/viewowl" }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        } catch (error: Exception) {
+            Log.e("ViewOwl", "Cannot open GitHub", error)
+            Toast.makeText(this, "Cannot open a browser", Toast.LENGTH_SHORT).show()
+        }
     }
 }

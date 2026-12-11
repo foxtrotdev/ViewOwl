@@ -1,5 +1,7 @@
 package com.pc.viewowl.core.data
 
+import com.pc.viewowl.core.data.update.GitHubUpdateRepository
+import com.pc.viewowl.core.data.update.UpdateRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,4 +30,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindAccessibilityStatusChecker(impl: AndroidAccessibilityStatusChecker): AccessibilityStatusChecker
+
+    @Binds
+    @Singleton
+    abstract fun bindUpdateRepository(impl: GitHubUpdateRepository): UpdateRepository
 }
