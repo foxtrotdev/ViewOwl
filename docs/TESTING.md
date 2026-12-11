@@ -49,6 +49,18 @@ its touch coordinates.
 Store device screenshots and test reports in the ignored `captures/`
 directory.
 
+## Device matrix
+
+| Emulator | Android | Purpose |
+| --- | --- | --- |
+| `ViewOwl_API26` | 8.0 (API 26, `minSdk`) | install, launch, widget, instrumented tests |
+| `DevLens_Phone` | API 37 | phone UI, update card, font scale, RTL |
+| `DevLens_Tablet` | API 37 | split layout |
+
+The API 26 image is `system-images;android-26;google_apis;arm64-v8a`.
+The AVD is created by pointing `image.sysdir.1` at that image, because
+`avdmanager` does not list it on this machine.
+
 ## Instrumented UI tests
 
 ```sh
