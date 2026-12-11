@@ -1,5 +1,6 @@
 package eu.mokrzycki.viewowl.core.data
 
+import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -12,4 +13,5 @@ interface InspectorController {
     fun startPick(delayMs: Long = 0)
     fun setBubbleVisible(visible: Boolean)
     fun refreshBubble()
+    suspend fun captureLive(): InspectionSnapshot
 }

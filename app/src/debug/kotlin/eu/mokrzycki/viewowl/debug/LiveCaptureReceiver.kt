@@ -7,7 +7,7 @@ import android.content.Intent
 import android.util.Log
 import eu.mokrzycki.viewowl.core.inspection.InspectionBundleExporter
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
-import eu.mokrzycki.viewowl.service.AccessibilityInspectorController
+import eu.mokrzycki.viewowl.core.data.InspectorController
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.util.UUID
@@ -20,7 +20,7 @@ import kotlinx.coroutines.withTimeout
 
 @AndroidEntryPoint
 class LiveCaptureReceiver : BroadcastReceiver() {
-    @Inject lateinit var controller: AccessibilityInspectorController
+    @Inject lateinit var controller: InspectorController
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_CAPTURE_LIVE || !isOrderedBroadcast) return
