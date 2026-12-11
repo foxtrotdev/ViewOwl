@@ -48,6 +48,7 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = true
+        error += "ExportedReceiver"
         disable += setOf(
             "GradleDependency",
             "AndroidGradlePluginVersion",
