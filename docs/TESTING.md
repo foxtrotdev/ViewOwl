@@ -67,10 +67,9 @@ The AVD is created by pointing `image.sysdir.1` at that image, because
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Seven Compose tests render the home screen with fixed state (no network) and
-check the update card: available version, download progress, install action,
-failure with retry, GitHub link, the accessibility status pill, and the MIT
-licence dialog in the About section.
+The Compose tests render the home screen with fixed state. They cover setup
+and service recovery, toggling the labeled lens setting, updates, the
+accessibility status pill at large font sizes, and the licence dialog.
 
 `ANDROID_SERIAL` picks the device when more than one is attached. The tests
 use Espresso 3.7 and scroll the lazy list before asserting, because Compose
@@ -86,7 +85,7 @@ composes only visible items.
    button changes to **Install update** and Android asks for permission to install.
 4. A checksum or signature mismatch should show an error and delete the
    download before the installation prompt appears.
-5. **GitHub** and **Open GitHub** open the repository in a browser.
+5. **GitHub** opens the repository in a browser.
 
 The [Release workflow](../.github/workflows/release.yml) also verifies
 releases. A `vX.Y.Z` tag runs `check`, `lintRelease`, and

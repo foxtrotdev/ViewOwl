@@ -8,8 +8,10 @@ element to see its view class, position, size, and accessibility details.
 [![minSdk 26](https://img.shields.io/badge/minSdk-26-3DDC84)](https://developer.android.com/about/versions/oreo)
 [![Kotlin 2.2](https://img.shields.io/badge/Kotlin-2.2-7F52FF)](https://kotlinlang.org)
 
-<img src="docs/images/hero.png"
-     alt="ViewOwl on a phone and a tablet: home screen and the inspector with a selected element">
+<p align="center">
+  <img src="docs/images/home.png" width="200" alt="ViewOwl setup and floating lens setting on a phone">
+  <img src="docs/images/tablet.png" width="500" alt="Selected element and its properties on a landscape tablet">
+</p>
 
 Inspection runs locally on your phone or tablet. A standard Android device is
 enough, with no account, cloud service, or root access required.
@@ -38,12 +40,8 @@ inspector exposes the view structure and properties Android makes available.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/home.png" width="280" alt="Home screen with setup, floating lens and updates">
   <img src="docs/images/inspector.png" width="280" alt="Inspector over Settings with the selected LinearLayout">
   <img src="docs/images/phone.png" width="280" alt="Measure mode showing a 53.3 dp vertical gap between two rows">
-</p>
-<p align="center">
-  <img src="docs/images/tablet.png" width="720" alt="Tablet landscape: screen preview on the left, inspector on the right">
 </p>
 
 ## Features
@@ -64,6 +62,13 @@ inspector exposes the view structure and properties Android makes available.
 The preview can fill a phone screen. On a landscape tablet, the screenshot
 appears on the left and the inspector on the right.
 
+## Use a capture with MCP
+
+Open the inspector’s overflow menu and choose **Share capture (ZIP)**.
+ViewOwl MCP reads the report and its optional screenshot on your computer.
+For live inspection over ADB, use ViewOwl DEBUG on Android 11 or later and
+enable its accessibility service. [ViewOwl MCP setup](https://github.com/foxtrotdev/viewowl-mcp#run)
+
 ## Getting started
 
 You need a phone or tablet running Android 8.0 (API 26) or later.
@@ -71,11 +76,12 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
 1. **Install ViewOwl.** Download the APK from [Releases](../../releases) and
    open it on your device. Android may ask you to allow installation from
    the app you used to open the APK.
-2. **Open ViewOwl** and turn on **Floating lens**.
-3. **Enable the accessibility service.** ViewOwl opens the related system
-   settings. Select **ViewOwl** and turn it on. On Android 13 and later, you
+2. **Open ViewOwl** and tap **Open accessibility settings**.
+3. **Enable the accessibility service.** Select **ViewOwl** in the system
+   settings and turn it on. On Android 13 and later, you
    may first need to select **Allow restricted settings** in App info.
-4. **Open the app you want to inspect** and tap the floating lens.
+4. **Open the app you want to inspect** and tap the floating lens. If the lens
+   is hidden, turn on **Show lens over other apps** in ViewOwl.
 5. **Tap an element in the preview.** Details appear below the screenshot
    on a phone and to the right on a landscape tablet.
 6. **Return to the app** with **Back to app**. Tap **×** to hide the floating
