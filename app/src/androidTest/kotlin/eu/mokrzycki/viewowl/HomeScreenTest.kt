@@ -148,6 +148,23 @@ class HomeScreenTest {
         compose.onNodeWithText("ACCESSIBILITY OFF").assertIsDisplayed()
     }
 
+    @Test
+    fun explainsHowToRestoreHiddenLens() {
+        show(HomeUiState(accessibilityEnabled = true, controllerConnected = true, bubbleEnabled = false))
+
+        compose.onNodeWithText("The floating lens is hidden. Turn it on below to inspect another app.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun waitsForServiceBeforeReportingReady() {
+        show(HomeUiState(accessibilityEnabled = true, controllerConnected = false))
+
+        compose.onNodeWithText("Waiting for the service to connect", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("READY").assertDoesNotExist()
+        compose.onNodeWithText("Open accessibility settings").assertIsDisplayed()
+    }
+
     /** LazyColumn composes only visible items, so the card must be scrolled into view first. */
     private fun scrollTo(text: String) {
         compose.onNode(hasScrollAction()).performScrollToNode(hasText(text, substring = true))

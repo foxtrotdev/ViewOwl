@@ -84,29 +84,23 @@ fun HomeScreen(
             }
 
             item {
-                SectionCard(title = if (state.accessibilityEnabled) "Ready" else "Setup") {
-                    if (state.accessibilityEnabled) {
-                        Text(
-                            text = "Accessibility service is connected. A floating lens button is available over other apps.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else {
-                        Text(
-                            text = "Enable ViewOwl in Android accessibility settings. On Android 13+ you may need to allow restricted settings first.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                SectionCard(title = if (state.canInspect) "Ready" else "Setup") {
+                    Text(
+                        text = when {
+                            !state.accessibilityEnabled -> "Enable ViewOwl in Android accessibility settings. " +
+                                "On Android 13+ you may need to allow restricted settings first."
+                            !state.controllerConnected -> "Waiting for the service to connect… " +
+                                "If this continues, turn ViewOwl off and on in accessibility settings."
+                            !state.bubbleEnabled -> "The floating lens is hidden. Turn it on below to inspect another app."
+                            else -> "Open the app you want to inspect and tap the floating lens."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (!state.canInspect) {
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = onOpenAccessibilitySettings) {
                             Text("Open accessibility settings")
                         }
-                    }
-                    if (state.accessibilityEnabled && !state.controllerConnected) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = "Waiting for the service to connect…",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.tertiary,
-                        )
                     }
                 }
             }
