@@ -37,4 +37,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.test.json)
+    testImplementation(libs.mockwebserver)
 }

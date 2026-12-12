@@ -21,7 +21,7 @@ sealed interface UpdateCheck {
 }
 
 /** Raised when a downloaded build cannot be trusted or opened. */
-class UpdateException(message: String) : Exception(message)
+class UpdateException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 interface UpdateRepository {
     val githubUrl: String
