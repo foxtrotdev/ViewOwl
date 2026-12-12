@@ -107,7 +107,7 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
 
 ## Development
 
-Install JDK 17, Android SDK Platform 37, and Build Tools 36.0.0. Set
+Install JDK 17, Android SDK Platform 36, and Build Tools 36.0.0. Set
 `ANDROID_HOME` or configure the SDK location in an untracked
 `local.properties` file.
 

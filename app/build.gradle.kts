@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "eu.mokrzycki.viewowl"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "eu.mokrzycki.viewowl"

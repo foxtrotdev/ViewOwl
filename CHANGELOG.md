@@ -6,7 +6,7 @@ Changes
 
 • Android Gradle Plugin 9.5.3, Gradle 9.9.3, Kotlin 2.4.21 and Hilt 2.61.
 • Built-in Kotlin support: the separate Kotlin Android plugin is no longer applied.
-• compileSdk 37, with the matching Android SDK packages in CI.
+• compileSdk 36, with Build Tools 36.0.0 in CI.
 • Instrumentation tests run in CI on an emulator.
 
 ## 1.5.2

@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "eu.mokrzycki.viewowl.feature.inspector"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
