@@ -18,7 +18,8 @@ capture ZIP with the companion [ViewOwl MCP server](https://github.com/foxtrotde
 </p>
 
 Inspection runs locally on your phone or tablet. A standard Android device is
-enough, with no account, cloud service, or root access required.
+enough, with no account, cloud service, or root access required. There are no
+analytics, crash reporting or Google services in the app.
 
 ## How it works
 
@@ -106,7 +107,7 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
 
 ## Development
 
-Install JDK 17, Android SDK Platform 36, and Build Tools 35.0.0. Set
+Install JDK 17, Android SDK Platform 37, and Build Tools 36.0.0. Set
 `ANDROID_HOME` or configure the SDK location in an untracked
 `local.properties` file.
 
@@ -147,7 +148,7 @@ adb shell "am broadcast -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug
 Send it while ViewOwl is in the foreground. One UI drops broadcasts aimed at a
 manifest receiver in a background app.
 
-The project uses Kotlin 2.2, Jetpack Compose with Material 3, Hilt and KSP,
+The project uses Kotlin 2.4, Jetpack Compose with Material 3, Hilt and KSP,
 MVVM with StateFlow, a Gradle version catalog, Android Lint, and Detekt.
 
 ```text
