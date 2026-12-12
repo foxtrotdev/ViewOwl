@@ -94,6 +94,7 @@ internal fun AppPreview(
     val secondary = MaterialTheme.colorScheme.secondary
     val outline = MaterialTheme.colorScheme.outline
     val surface = MaterialTheme.colorScheme.surfaceVariant
+    val labelSurface = MaterialTheme.colorScheme.surface
     val measure = measureColor
     val textMeasurer = rememberTextMeasurer()
     val measurementDescription = remember(measurement) {
@@ -202,6 +203,7 @@ internal fun AppPreview(
                         selection = measurement,
                         primary = primary,
                         measure = measure,
+                        labelSurface = labelSurface,
                         textMeasurer = textMeasurer,
                         density = snapshot.device.density,
                     )
@@ -211,54 +213,86 @@ internal fun AppPreview(
     }
 }
 
+private const val BOLD_MEASURE_STYLE = false
+
 private fun DrawScope.drawMeasurement(
     frame: PreviewFrame,
     selection: MeasurementSelection,
     primary: Color,
     measure: Color,
+    labelSurface: Color,
     textMeasurer: TextMeasurer,
     density: Float,
 ) {
+    val bold = BOLD_MEASURE_STYLE
     listOfNotNull(selection.first, selection.second).forEach {
-        drawNode(frame, it, Color.Black, 4.dp.toPx())
-        drawNode(frame, it, primary, 2.dp.toPx())
+        if (bold) {
+            drawNode(frame, it, Color.Black, 3.dp.toPx())
+            drawNode(frame, it, primary, 2.dp.toPx(), alpha = 0.10f)
+        } else {
+            drawNode(frame, it, primary, 1.5.dp.toPx())
+        }
     }
     val first = selection.first ?: return
     val second = selection.second ?: return
     val placed = mutableListOf<Rect>()
-    measurementLines(first.bounds, second.bounds).forEach { line ->
+    val area = Rect(
+        frame.bounds.left.toFloat(),
+        frame.bounds.top.toFloat(),
+        frame.bounds.right.toFloat(),
+        frame.bounds.bottom.toFloat(),
+    )
+    val lines = measurementLines(first.bounds, second.bounds)
+    val shaft = if (bold) 2.dp.toPx() else 1.5.dp.toPx()
+    val halo = if (bold) 3.dp.toPx() else 1.2.dp.toPx()
+    val headLength = if (bold) 8.dp.toPx() else 7.dp.toPx()
+    val headHalfWidth = if (bold) 3.4.dp.toPx() else 2.6.dp.toPx()
+    lines.forEach { line ->
         val from = line.canvasPoint(line.fromX, line.fromY, frame)
         val to = line.canvasPoint(line.toX, line.toY, frame)
-        if (line.distancePx > 0) {
-            drawLine(Color.Black.copy(alpha = 0.45f), from, to, strokeWidth = 3.5.dp.toPx())
-            drawLine(measure, from, to, strokeWidth = 2.dp.toPx())
-            drawArrowHead(to, from, measure)
-            drawArrowHead(from, to, measure)
-        }
+        drawLine(Color.Black.copy(alpha = if (bold) 0.5f else 0.35f), from, to, strokeWidth = halo)
+        drawLine(measure, from, to, strokeWidth = shaft)
+        drawArrowHead(to, from, measure, headLength, headHalfWidth)
+        drawArrowHead(from, to, measure, headLength, headHalfWidth)
         drawDistanceLabel(
             textMeasurer = textMeasurer,
-            text = dp(line.distancePx, density),
+            text = "${if (line.horizontal) "W" else "H"} ${dp(line.distancePx, density)}",
             line = line,
             from = from,
             to = to,
             accent = measure,
+            surface = labelSurface,
+            bold = bold,
             placed = placed,
+            area = area,
         )
+    }
+    // Two lines that meet at a corner get a dot so the joint reads as one measurement.
+    val points = lines.map { it.canvasPoint(it.fromX, it.fromY, frame) } +
+        lines.map { it.canvasPoint(it.toX, it.toY, frame) }
+    points.groupBy { it.x to it.y }.values.firstOrNull { it.size > 1 }?.let { shared ->
+        drawCircle(measure, radius = 2.5.dp.toPx(), center = shared.first())
+        drawCircle(labelSurface, radius = 1.2.dp.toPx(), center = shared.first())
     }
 }
 
-private fun DrawScope.drawArrowHead(tip: Offset, from: Offset, color: Color) {
+private fun DrawScope.drawArrowHead(
+    tip: Offset,
+    from: Offset,
+    color: Color,
+    length: Float,
+    halfWidth: Float,
+) {
     val direction = tip - from
-    val length = direction.getDistance()
-    if (length < 1f) return
-    val unit = direction / length
+    val distance = direction.getDistance()
+    if (distance < 1f) return
+    val unit = direction / distance
     val normal = Offset(-unit.y, unit.x)
-    val size = 5.dp.toPx()
-    val base = tip - unit * size
+    val base = tip - unit * length
     val path = Path().apply {
         moveTo(tip.x, tip.y)
-        lineTo(base.x + normal.x * size * 0.6f, base.y + normal.y * size * 0.6f)
-        lineTo(base.x - normal.x * size * 0.6f, base.y - normal.y * size * 0.6f)
+        lineTo(base.x + normal.x * halfWidth, base.y + normal.y * halfWidth)
+        lineTo(base.x - normal.x * halfWidth, base.y - normal.y * halfWidth)
         close()
     }
     drawPath(path, color)
@@ -277,13 +311,20 @@ private fun DrawScope.drawDistanceLabel(
     from: Offset,
     to: Offset,
     accent: Color,
+    surface: Color,
+    bold: Boolean,
     placed: MutableList<Rect>,
+    area: Rect,
 ) {
     val measured = textMeasurer.measure(
         AnnotatedString(text),
-        style = TextStyle(color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+        style = TextStyle(
+            color = if (bold) Color.Black else accent,
+            fontSize = 10.sp,
+            fontWeight = if (bold) FontWeight.Medium else FontWeight.Normal,
+        ),
     )
-    val padding = 3.dp.toPx()
+    val padding = 2.dp.toPx()
     val gap = 3.dp.toPx()
     val width = measured.size.width + padding * 2
     val height = measured.size.height + padding
@@ -296,31 +337,40 @@ private fun DrawScope.drawDistanceLabel(
     val ideal = if (line.horizontal) {
         Offset(center.x - width / 2f, center.y - height - gap)
     } else {
-        Offset(center.x + gap + 1.dp.toPx(), center.y - height / 2f + along)
+        Offset(center.x - width - gap, center.y - height / 2f + along)
     }
-    var topLeft = clampLabel(ideal, width, height, gap)
+    var topLeft = clampLabel(ideal, width, height, gap, area) ?: return
     // Close gaps put labels on top of each other; move this one along until it is clear.
     val step = height + gap
     var attempt = 1
     while (attempt <= 4 && placed.any { it.overlaps(Rect(topLeft, Size(width, height))) }) {
-        val down = clampLabel(Offset(ideal.x, ideal.y + step * attempt), width, height, gap)
-        if (placed.none { it.overlaps(Rect(down, Size(width, height))) }) {
+        val down = clampLabel(Offset(ideal.x, ideal.y + step * attempt), width, height, gap, area)
+        if (down != null && placed.none { it.overlaps(Rect(down, Size(width, height))) }) {
             topLeft = down
             break
         }
-        topLeft = clampLabel(Offset(ideal.x, ideal.y - step * attempt), width, height, gap)
+        topLeft = clampLabel(Offset(ideal.x, ideal.y - step * attempt), width, height, gap, area) ?: topLeft
         attempt++
     }
     placed += Rect(topLeft, Size(width, height))
-    drawRoundRect(accent, topLeft, Size(width, height), CornerRadius(3.dp.toPx()))
+    val radius = CornerRadius(2.dp.toPx())
+    if (bold) {
+        drawRoundRect(accent, topLeft, Size(width, height), radius)
+    } else {
+        drawRoundRect(surface, topLeft, Size(width, height), radius)
+        drawRoundRect(accent, topLeft, Size(width, height), radius, style = Stroke(1.dp.toPx()))
+    }
     drawText(measured, topLeft = Offset(topLeft.x + padding, topLeft.y + padding / 2))
 }
 
-private fun DrawScope.clampLabel(ideal: Offset, width: Float, height: Float, gap: Float): Offset =
-    Offset(
-        ideal.x.coerceIn(gap, (size.width - width - gap).coerceAtLeast(gap)),
-        ideal.y.coerceIn(gap, (size.height - height - gap).coerceAtLeast(gap)),
-    )
+private fun clampLabel(ideal: Offset, width: Float, height: Float, gap: Float, area: Rect): Offset? {
+    val maxX = area.right - width - gap
+    val maxY = area.bottom - height - gap
+    val minX = area.left + gap
+    val minY = area.top + gap
+    if (maxX < minX || maxY < minY) return null
+    return Offset(ideal.x.coerceIn(minX, maxX), ideal.y.coerceIn(minY, maxY))
+}
 
 private fun DrawScope.drawNode(
     frame: PreviewFrame,

@@ -61,14 +61,11 @@ class MeasurementLinesTest {
     }
 
     @Test
-    fun `aligned edges keep zero length lines with the value`() {
+    fun `aligned edges have no line because there is no gap`() {
         val first = IntRect(10, 10, 210, 110)
         val second = IntRect(10, 10, 210, 110)
 
-        val lines = measurementLines(first, second)
-
-        assertEquals(4, lines.size)
-        assertTrue(lines.all { it.distancePx == 0 })
+        assertTrue(measurementLines(first, second).isEmpty())
     }
 
     @Test
@@ -85,6 +82,20 @@ class MeasurementLinesTest {
                 assertFalse(inside(second, midX, midY))
             }
         }
+    }
+
+    @Test
+    fun `elements apart on both axes get horizontal and vertical components`() {
+        val icon = IntRect(700, 690, 780, 780)
+        val file = IntRect(128, 795, 458, 1200)
+
+        val lines = measurementLines(icon, file)
+
+        assertEquals(2, lines.size)
+        assertEquals(MeasurementLine(MeasurementSide.RIGHT, 458, 795, 700, 795), lines[0])
+        assertEquals(242, lines[0].distancePx)
+        assertEquals(MeasurementLine(MeasurementSide.TOP, 700, 795, 700, 780), lines[1])
+        assertEquals(15, lines[1].distancePx)
     }
 
     @Test

@@ -24,8 +24,9 @@ data class MeasurementLine(
  * - nested elements get the padding on all four sides,
  * - elements that sit next to each other get a single line in the gap between
  *   their nearest edges,
- * - a partial overlap on any axis has no free space to measure, so it draws
- *   nothing.
+ * - elements that are apart on both axes get the horizontal and vertical
+ *   component in the free band between them,
+ * - a partial overlap on both axes has no free space to measure.
  */
 fun measurementLines(first: IntRect, second: IntRect): List<MeasurementLine> {
     if (first.isEmpty || second.isEmpty) return emptyList()
@@ -36,6 +37,8 @@ fun measurementLines(first: IntRect, second: IntRect): List<MeasurementLine> {
     val lines = mutableListOf<MeasurementLine>()
 
     when {
+        vertical == Relation.DISJOINT && horizontal == Relation.DISJOINT ->
+            lines += cornerLines(first, second)
         vertical == Relation.DISJOINT && horizontal != Relation.DISJOINT ->
             lines += gapLine(first, second, vertical = true, coordinate = x)
         horizontal == Relation.DISJOINT && vertical != Relation.DISJOINT ->
@@ -56,7 +59,7 @@ fun measurementLines(first: IntRect, second: IntRect): List<MeasurementLine> {
         }
     }
 
-    return lines
+    return lines.filter { it.distancePx > 0 }
 }
 
 private enum class Relation { DISJOINT, NESTED, PARTIAL }
@@ -91,4 +94,35 @@ private fun gapLine(
     } else {
         MeasurementLine(MeasurementSide.RIGHT, second.right, coordinate, first.left, coordinate)
     }
+}
+
+/**
+ * Horizontal and vertical component of the distance between two elements that
+ * are apart on both axes. The lines form an elbow between the nearest corners,
+ * so each value is the exact gap between the facing edges.
+ */
+private fun cornerLines(first: IntRect, second: IntRect): List<MeasurementLine> {
+    val secondIsLeft = second.centerX < first.centerX
+    val secondIsAbove = second.centerY < first.centerY
+    val secondX = if (secondIsLeft) second.right else second.left
+    val firstX = if (secondIsLeft) first.left else first.right
+    val secondY = if (secondIsAbove) second.bottom else second.top
+    val firstY = if (secondIsAbove) first.top else first.bottom
+
+    return listOf(
+        MeasurementLine(
+            if (secondIsLeft) MeasurementSide.RIGHT else MeasurementSide.LEFT,
+            secondX,
+            secondY,
+            firstX,
+            secondY,
+        ),
+        MeasurementLine(
+            if (secondIsAbove) MeasurementSide.BOTTOM else MeasurementSide.TOP,
+            firstX,
+            secondY,
+            firstX,
+            firstY,
+        ),
+    )
 }

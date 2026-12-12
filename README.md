@@ -38,7 +38,7 @@ inspector exposes the view structure and properties Android makes available.
 
 <p align="center">
   <img src="docs/images/inspector.png" width="280" alt="Inspector over Settings with the selected LinearLayout">
-  <img src="docs/images/phone.png" width="280" alt="Measure mode showing a 53.3 dp vertical gap between two rows">
+  <img src="docs/images/phone.png" width="280" alt="Measure mode showing the distance between a section header and a file name">
 </p>
 
 ## Features
