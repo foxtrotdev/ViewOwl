@@ -131,6 +131,18 @@ adb shell am broadcast -a eu.mokrzycki.viewowl.DEBUG_OPEN_REPORT \
   -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug.DebugReceiver
 ```
 
+When an automated run on a device ends, tell the owner that the phone is free.
+The debug build shows a short toast; the same message is throttled to one per
+10 s.
+
+```bash
+adb shell "am broadcast -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug.TestStatusReceiver \
+  -a eu.mokrzycki.viewowl.DEBUG_STATUS --es message 'Tests finished — the phone is free to use'"
+```
+
+Send it while ViewOwl is in the foreground. One UI drops broadcasts aimed at a
+manifest receiver in a background app.
+
 The project uses Kotlin 2.2, Jetpack Compose with Material 3, Hilt and KSP,
 MVVM with StateFlow, a Gradle version catalog, Android Lint, and Detekt.
 
