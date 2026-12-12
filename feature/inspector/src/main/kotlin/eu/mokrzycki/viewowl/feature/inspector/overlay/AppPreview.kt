@@ -6,9 +6,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -34,13 +34,26 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.mokrzycki.viewowl.core.model.HitTester
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
+import eu.mokrzycki.viewowl.core.model.MeasurementLine
+import eu.mokrzycki.viewowl.core.model.MeasurementSide
 import eu.mokrzycki.viewowl.core.model.NodeSnapshot
 import eu.mokrzycki.viewowl.core.model.PreviewFrame
+import eu.mokrzycki.viewowl.core.model.measurementLines
+import eu.mokrzycki.viewowl.feature.inspector.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -79,6 +92,22 @@ internal fun AppPreview(
     val secondary = MaterialTheme.colorScheme.secondary
     val outline = MaterialTheme.colorScheme.outline
     val surface = MaterialTheme.colorScheme.surfaceVariant
+    val labelBackground = MaterialTheme.colorScheme.surface
+    val labelColor = MaterialTheme.colorScheme.onSurface
+    val textMeasurer = rememberTextMeasurer()
+    val measurementDescription = remember(measurement) {
+        val first = measurement?.first
+        val second = measurement?.second
+        if (first == null || second == null) {
+            null
+        } else {
+            measurementLines(first.bounds, second.bounds)
+                .takeIf { it.isNotEmpty() }
+                ?.joinToString(prefix = "Edge distances in dp: ") {
+                    "${it.side.name.lowercase()} ${dp(it.distancePx, snapshot.device.density)}"
+                }
+        }
+    }
 
     Column(modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -116,10 +145,6 @@ internal fun AppPreview(
                 Text(if (magnified) "Fit screen" else "Zoom in")
             }
         }
-        if (measurement != null) {
-            MeasurementBar(measurement, snapshot.device.density) { onMeasurementChange(MeasurementSelection()) }
-            Spacer(Modifier.height(8.dp))
-        }
         Canvas(
             Modifier.weight(1f).fillMaxWidth().clipToBounds()
                 .onSizeChanged {
@@ -127,6 +152,9 @@ internal fun AppPreview(
                         viewport = it
                         magnifiedFrame = null
                     }
+                }
+                .semantics {
+                    if (measurementDescription != null) contentDescription = measurementDescription
                 }
                 .pointerInput(snapshot) {
                     detectTapGestures { point ->
@@ -168,7 +196,15 @@ internal fun AppPreview(
                         drawNode(frame, it, primary, 2.dp.toPx(), alpha = 0.18f)
                     }
                 } else {
-                    drawMeasurement(frame, measurement, primary)
+                    drawMeasurement(
+                        frame = frame,
+                        selection = measurement,
+                        primary = primary,
+                        labelColor = labelColor,
+                        labelBackground = labelBackground,
+                        textMeasurer = textMeasurer,
+                        density = snapshot.device.density,
+                    )
                 }
             }
         }
@@ -179,18 +215,108 @@ private fun DrawScope.drawMeasurement(
     frame: PreviewFrame,
     selection: MeasurementSelection,
     primary: Color,
+    labelColor: Color,
+    labelBackground: Color,
+    textMeasurer: TextMeasurer,
+    density: Float,
 ) {
     listOfNotNull(selection.first, selection.second).forEach {
         drawNode(frame, it, Color.Black, 4.dp.toPx())
         drawNode(frame, it, primary, 2.dp.toPx())
     }
-    val gap = selection.gap ?: return
-    if (gap.horizontalPx == 0 && gap.verticalPx == 0) return
-    val from = Offset(frame.bounds.left + gap.fromX * frame.scaleX, frame.bounds.top + gap.fromY * frame.scaleY)
-    val to = Offset(frame.bounds.left + gap.toX * frame.scaleX, frame.bounds.top + gap.toY * frame.scaleY)
-    drawLine(Color.Black, from, to, strokeWidth = 4.dp.toPx())
-    drawLine(primary, from, to, strokeWidth = 2.dp.toPx())
+    val first = selection.first ?: return
+    val second = selection.second ?: return
+    val placed = mutableListOf<Rect>()
+    measurementLines(first.bounds, second.bounds).forEach { line ->
+        val from = line.canvasPoint(line.fromX, line.fromY, frame)
+        val to = line.canvasPoint(line.toX, line.toY, frame)
+        if (line.distancePx > 0) {
+            drawLine(Color.Black.copy(alpha = 0.35f), from, to, strokeWidth = 3.dp.toPx())
+            drawLine(primary, from, to, strokeWidth = 1.5.dp.toPx())
+        }
+        drawEndTick(from, line.horizontal, primary)
+        drawEndTick(to, line.horizontal, primary)
+        drawDistanceLabel(
+            textMeasurer = textMeasurer,
+            text = dp(line.distancePx, density),
+            line = line,
+            from = from,
+            to = to,
+            labelColor = labelColor,
+            labelBackground = labelBackground,
+            placed = placed,
+        )
+    }
 }
+
+private fun MeasurementLine.canvasPoint(x: Int, y: Int, frame: PreviewFrame): Offset =
+    Offset(frame.bounds.left + x * frame.scaleX, frame.bounds.top + y * frame.scaleY)
+
+private val MeasurementLine.horizontal: Boolean
+    get() = side == MeasurementSide.LEFT || side == MeasurementSide.RIGHT
+
+private fun DrawScope.drawEndTick(at: Offset, horizontal: Boolean, color: Color) {
+    val tick = 4.dp.toPx()
+    val stroke = 1.5.dp.toPx()
+    if (horizontal) {
+        drawLine(color, Offset(at.x, at.y - tick), Offset(at.x, at.y + tick), stroke)
+    } else {
+        drawLine(color, Offset(at.x - tick, at.y), Offset(at.x + tick, at.y), stroke)
+    }
+}
+
+private fun DrawScope.drawDistanceLabel(
+    textMeasurer: TextMeasurer,
+    text: String,
+    line: MeasurementLine,
+    from: Offset,
+    to: Offset,
+    labelColor: Color,
+    labelBackground: Color,
+    placed: MutableList<Rect>,
+) {
+    val measured = textMeasurer.measure(
+        AnnotatedString(text),
+        style = TextStyle(color = labelColor, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+    )
+    val padding = 3.dp.toPx()
+    val gap = 3.dp.toPx()
+    val width = measured.size.width + padding * 2
+    val height = measured.size.height + padding
+    val center = Offset((from.x + to.x) / 2f, (from.y + to.y) / 2f)
+    val along = when (line.side) {
+        MeasurementSide.TOP -> -(height / 2f + gap)
+        MeasurementSide.BOTTOM -> height / 2f + gap
+        else -> 0f
+    }
+    val ideal = if (line.horizontal) {
+        Offset(center.x - width / 2f, center.y - height - gap)
+    } else {
+        Offset(center.x + gap + 1.dp.toPx(), center.y - height / 2f + along)
+    }
+    var topLeft = clampLabel(ideal, width, height, gap)
+    // Close gaps put labels on top of each other; move this one along until it is clear.
+    val step = height + gap
+    var attempt = 1
+    while (attempt <= 4 && placed.any { it.overlaps(Rect(topLeft, Size(width, height))) }) {
+        val down = clampLabel(Offset(ideal.x, ideal.y + step * attempt), width, height, gap)
+        if (placed.none { it.overlaps(Rect(down, Size(width, height))) }) {
+            topLeft = down
+            break
+        }
+        topLeft = clampLabel(Offset(ideal.x, ideal.y - step * attempt), width, height, gap)
+        attempt++
+    }
+    placed += Rect(topLeft, Size(width, height))
+    drawRoundRect(labelBackground.copy(alpha = 0.92f), topLeft, Size(width, height), CornerRadius(3.dp.toPx()))
+    drawText(measured, topLeft = Offset(topLeft.x + padding, topLeft.y + padding / 2))
+}
+
+private fun DrawScope.clampLabel(ideal: Offset, width: Float, height: Float, gap: Float): Offset =
+    Offset(
+        ideal.x.coerceIn(gap, (size.width - width - gap).coerceAtLeast(gap)),
+        ideal.y.coerceIn(gap, (size.height - height - gap).coerceAtLeast(gap)),
+    )
 
 private fun DrawScope.drawNode(
     frame: PreviewFrame,

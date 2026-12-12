@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Changes
+
+• Measure draws four orange lines from the selected element to the other one and labels each distance in dp; the text bar above the preview is gone.
+
 ## 1.4.0
 
 Features

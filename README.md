@@ -51,7 +51,7 @@ inspector exposes the view structure and properties Android makes available.
 | **Layout** | Inferred containers, geometry, margins, and a visual map with tappable bounds | Investigate uneven spacing |
 | **Strings** | Runtime text, view IDs, duplicates, and text lengths | Find inconsistent labels or text that may be too long |
 | **Lint** | Offline checks for small touch targets, missing labels, duplicate IDs, and off-screen elements | Find potential accessibility and layout issues on the device |
-| **Measure** | Horizontal and vertical gaps, plus left/right/top/bottom edge offsets between two elements, in dp | Check whether a gap is 8 dp or 12 dp, and see which edges are aligned |
+| **Measure** | Four lines from the selected element to the other one, each labelled with the left, right, top or bottom distance in dp | Check the padding around an element on every side and see which edges are aligned |
 | **Export** | JSON report, optional PNG screenshot, or capture ZIP | Attach evidence to a bug report |
 | **Updates** | A check for newer versions on GitHub Releases, plus download and installation | Update ViewOwl from within the app |
 | **About** | Version, the MIT licence and third-party credits | Meet licence terms and show the source |
@@ -94,9 +94,9 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
   recommended 48 dp.
 - **“Does this have a TalkBack label?”** Element shows the text,
   `contentDescription`, and the available accessibility properties.
-- **“How wide is this gap?”** Measure reports the gap between two elements in
-  dp and the left/right/top/bottom edge offsets, so you can see which sides
-  line up.
+- **“How wide is this gap?”** Measure draws four lines from the selected
+  element to the second one and labels every distance in dp, so you see the
+  space on the left, right, top and bottom at once.
 - **“Why is this label cut off?”** Strings shows the full text and its
   length, and the preview shows the space available on the screen.
 
