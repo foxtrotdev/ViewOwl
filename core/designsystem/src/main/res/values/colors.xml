@@ -5,4 +5,5 @@
     <color name="viewowl_amber">#FCA311</color>
     <color name="viewowl_gray">#E5E5E5</color>
     <color name="viewowl_white">#FFFFFF</color>
+    <color name="viewowl_measure">#38BDF8</color>
 </resources>

@@ -4,7 +4,7 @@
 
 Changes
 
-• Measure draws four orange lines from the selected element to the other one and labels each distance in dp; the text bar above the preview is gone.
+• Measure draws lines between the selected element and the other one, only in the free space between their edges, with arrows on both ends and the distance in dp. Nested elements show the padding on all four sides; the text bar above the preview is gone.
 
 ## 1.4.0
 

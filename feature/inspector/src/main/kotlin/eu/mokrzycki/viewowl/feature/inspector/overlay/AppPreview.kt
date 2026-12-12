@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.mokrzycki.viewowl.core.designsystem.theme.measureColor
 import eu.mokrzycki.viewowl.core.model.HitTester
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
 import eu.mokrzycki.viewowl.core.model.MeasurementLine
@@ -92,8 +94,7 @@ internal fun AppPreview(
     val secondary = MaterialTheme.colorScheme.secondary
     val outline = MaterialTheme.colorScheme.outline
     val surface = MaterialTheme.colorScheme.surfaceVariant
-    val labelBackground = MaterialTheme.colorScheme.surface
-    val labelColor = MaterialTheme.colorScheme.onSurface
+    val measure = measureColor
     val textMeasurer = rememberTextMeasurer()
     val measurementDescription = remember(measurement) {
         val first = measurement?.first
@@ -200,8 +201,7 @@ internal fun AppPreview(
                         frame = frame,
                         selection = measurement,
                         primary = primary,
-                        labelColor = labelColor,
-                        labelBackground = labelBackground,
+                        measure = measure,
                         textMeasurer = textMeasurer,
                         density = snapshot.device.density,
                     )
@@ -215,8 +215,7 @@ private fun DrawScope.drawMeasurement(
     frame: PreviewFrame,
     selection: MeasurementSelection,
     primary: Color,
-    labelColor: Color,
-    labelBackground: Color,
+    measure: Color,
     textMeasurer: TextMeasurer,
     density: Float,
 ) {
@@ -231,22 +230,38 @@ private fun DrawScope.drawMeasurement(
         val from = line.canvasPoint(line.fromX, line.fromY, frame)
         val to = line.canvasPoint(line.toX, line.toY, frame)
         if (line.distancePx > 0) {
-            drawLine(Color.Black.copy(alpha = 0.35f), from, to, strokeWidth = 3.dp.toPx())
-            drawLine(primary, from, to, strokeWidth = 1.5.dp.toPx())
+            drawLine(Color.Black.copy(alpha = 0.45f), from, to, strokeWidth = 3.5.dp.toPx())
+            drawLine(measure, from, to, strokeWidth = 2.dp.toPx())
+            drawArrowHead(to, from, measure)
+            drawArrowHead(from, to, measure)
         }
-        drawEndTick(from, line.horizontal, primary)
-        drawEndTick(to, line.horizontal, primary)
         drawDistanceLabel(
             textMeasurer = textMeasurer,
             text = dp(line.distancePx, density),
             line = line,
             from = from,
             to = to,
-            labelColor = labelColor,
-            labelBackground = labelBackground,
+            accent = measure,
             placed = placed,
         )
     }
+}
+
+private fun DrawScope.drawArrowHead(tip: Offset, from: Offset, color: Color) {
+    val direction = tip - from
+    val length = direction.getDistance()
+    if (length < 1f) return
+    val unit = direction / length
+    val normal = Offset(-unit.y, unit.x)
+    val size = 5.dp.toPx()
+    val base = tip - unit * size
+    val path = Path().apply {
+        moveTo(tip.x, tip.y)
+        lineTo(base.x + normal.x * size * 0.6f, base.y + normal.y * size * 0.6f)
+        lineTo(base.x - normal.x * size * 0.6f, base.y - normal.y * size * 0.6f)
+        close()
+    }
+    drawPath(path, color)
 }
 
 private fun MeasurementLine.canvasPoint(x: Int, y: Int, frame: PreviewFrame): Offset =
@@ -255,29 +270,18 @@ private fun MeasurementLine.canvasPoint(x: Int, y: Int, frame: PreviewFrame): Of
 private val MeasurementLine.horizontal: Boolean
     get() = side == MeasurementSide.LEFT || side == MeasurementSide.RIGHT
 
-private fun DrawScope.drawEndTick(at: Offset, horizontal: Boolean, color: Color) {
-    val tick = 4.dp.toPx()
-    val stroke = 1.5.dp.toPx()
-    if (horizontal) {
-        drawLine(color, Offset(at.x, at.y - tick), Offset(at.x, at.y + tick), stroke)
-    } else {
-        drawLine(color, Offset(at.x - tick, at.y), Offset(at.x + tick, at.y), stroke)
-    }
-}
-
 private fun DrawScope.drawDistanceLabel(
     textMeasurer: TextMeasurer,
     text: String,
     line: MeasurementLine,
     from: Offset,
     to: Offset,
-    labelColor: Color,
-    labelBackground: Color,
+    accent: Color,
     placed: MutableList<Rect>,
 ) {
     val measured = textMeasurer.measure(
         AnnotatedString(text),
-        style = TextStyle(color = labelColor, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+        style = TextStyle(color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Medium),
     )
     val padding = 3.dp.toPx()
     val gap = 3.dp.toPx()
@@ -308,7 +312,7 @@ private fun DrawScope.drawDistanceLabel(
         attempt++
     }
     placed += Rect(topLeft, Size(width, height))
-    drawRoundRect(labelBackground.copy(alpha = 0.92f), topLeft, Size(width, height), CornerRadius(3.dp.toPx()))
+    drawRoundRect(accent, topLeft, Size(width, height), CornerRadius(3.dp.toPx()))
     drawText(measured, topLeft = Offset(topLeft.x + padding, topLeft.y + padding / 2))
 }
 
