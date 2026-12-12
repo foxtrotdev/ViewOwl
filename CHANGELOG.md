@@ -5,6 +5,7 @@
 Changes
 
 • Measure draws lines between the selected element and the other one, only in the free space between their edges, with arrows on both ends and the distance in dp. Nested elements show the padding on all four sides; the text bar above the preview is gone.
+• dp values use a dot as the decimal separator regardless of the phone language.
 
 ## 1.4.0
 

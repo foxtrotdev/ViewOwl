@@ -12,7 +12,7 @@ import java.util.Locale
 internal fun IntRect.toReadable(): String = "L $left  T $top  R $right  B $bottom"
 
 internal fun dp(value: Int, density: Float): String =
-    "%.1f dp".format(pixelsToDp(value, density))
+    "%.1f dp".format(Locale.ROOT, pixelsToDp(value, density))
 
 internal fun formatTimestamp(timestamp: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
