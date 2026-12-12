@@ -118,6 +118,21 @@ class HitTesterTest {
         assertEquals(21, HitTester.findNodeAt(snapshot, 900, 350)?.uid)
     }
 
+    @Test
+    fun `a compact badge inside a row is selectable instead of falling back to the label`() {
+        val badge = testNode(31, IntRect(120, 300, 180, 360), depth = 3, parentUid = 30)
+        val title = testNode(32, IntRect(220, 310, 500, 350), text = "Kodeks cywilny", depth = 3, parentUid = 30)
+        val row = testNode(30, IntRect(100, 280, 980, 380), depth = 2, parentUid = 29, children = listOf(badge, title))
+        val item = testNode(29, IntRect(0, 280, 1080, 380), clickable = true, depth = 1, parentUid = 28, children = listOf(row))
+        val list = testNode(
+            28, IntRect(0, 0, 1080, 800), className = "androidx.recyclerview.widget.RecyclerView", children = listOf(item),
+        )
+        val snapshot = testSnapshot(listOf(testWindow(root = list)))
+
+        assertEquals(31, HitTester.findNodeAt(snapshot, 150, 330)?.uid)
+        assertEquals(32, HitTester.findNodeAt(snapshot, 400, 330)?.uid)
+    }
+
     private fun settingsList(className: String = "androidx.recyclerview.widget.RecyclerView"): InspectionSnapshot {
         val title = testNode(22, IntRect(221, 321, 364, 378), text = "Internet", depth = 3, parentUid = 21)
         val subtitle = testNode(23, IntRect(221, 378, 413, 429), text = "AndroidWifi", depth = 3, parentUid = 21)
