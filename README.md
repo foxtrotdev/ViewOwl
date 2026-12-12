@@ -34,6 +34,10 @@ inspector exposes the view structure and properties Android makes available.
 | **Android developers** | Inspect view IDs, classes, bounds, margins, spacing in dp, and the view hierarchy. Attach a JSON or ZIP report to a bug. |
 | **People learning Android development** | See what a `TextView`, an `android:id`, dp, and a view tree look like in a running app. |
 
+## What you can do
+
+<img src="docs/images/features.png" alt="ViewOwl: setup and updates, element inspection, and distance measurement">
+
 ## Screenshots
 
 <p align="center">
