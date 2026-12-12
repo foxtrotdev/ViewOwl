@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.1
+
+Fixes
+
+• Measure draws the gap between elements that share only part of an axis, for example a short date above a wider line of text.
+• Elements apart on both axes show the horizontal and vertical distance, never a diagonal, and aligned edges no longer draw a zero value at the preview edge.
+• Measure labels start with W or H so the axis is obvious; arrows, labels and selection outlines are slimmer.
+
+## 1.5.0
+
+Changes
+
+• Measure draws lines between the selected element and the other one, only in the free space between their edges, with arrows on both ends and the distance in dp. Nested elements show the padding on all four sides; the text bar above the preview is gone.
+• dp values use a dot as the decimal separator regardless of the phone language.
+
 ## 1.4.0
 
 Features

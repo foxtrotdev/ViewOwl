@@ -11,10 +11,10 @@ updates:
       prefix: "build"
     labels:
       - dependencies
-    # Zablokowane do migracji AGP 9: Hilt 2.60+ i hilt-navigation-compose 1.4+
-    # wymagają AGP 9, Kotlin 2.5 wymaga Gradle >= 8.14, a Gradle 9.6+ usuwa API
-    # używane przez AGP 8.x. Hilt 2.59.x nie resolwuje się w CI, a Kotlin 2.4
-    # wymaga DSL compilerOptions. Zobacz STATUS.md.
+    # Blocked until the AGP 9 migration: Hilt 2.60+ and hilt-navigation-compose
+    # 1.4+ need AGP 9, Kotlin 2.5 needs Gradle >= 8.14, and Gradle 9.6+ removes
+    # the AGP 8.x API. Hilt 2.59.x does not resolve in CI and Kotlin 2.4 needs
+    # the compilerOptions DSL.
     ignore:
       - dependency-name: "*hilt*"
         versions: [">= 2.59"]

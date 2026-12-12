@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.colorResource
 import eu.mokrzycki.viewowl.core.designsystem.R
@@ -63,3 +64,10 @@ fun ViewOwlTheme(content: @Composable () -> Unit) {
         content = content,
     )
 }
+
+/**
+ * Accent for measuring lines, deliberately different from the amber selection
+ * outline so a measurement never reads as another selected element.
+ */
+val measureColor: Color
+    @Composable get() = colorResource(R.color.viewowl_measure)

@@ -38,7 +38,7 @@ inspector exposes the view structure and properties Android makes available.
 
 <p align="center">
   <img src="docs/images/inspector.png" width="280" alt="Inspector over Settings with the selected LinearLayout">
-  <img src="docs/images/phone.png" width="280" alt="Measure mode showing a 53.3 dp vertical gap between two rows">
+  <img src="docs/images/phone.png" width="280" alt="Measure mode showing the distance between a section header and a file name">
 </p>
 
 ## Features
@@ -51,7 +51,7 @@ inspector exposes the view structure and properties Android makes available.
 | **Layout** | Inferred containers, geometry, margins, and a visual map with tappable bounds | Investigate uneven spacing |
 | **Strings** | Runtime text, view IDs, duplicates, and text lengths | Find inconsistent labels or text that may be too long |
 | **Lint** | Offline checks for small touch targets, missing labels, duplicate IDs, and off-screen elements | Find potential accessibility and layout issues on the device |
-| **Measure** | Horizontal and vertical gaps, plus left/right/top/bottom edge offsets between two elements, in dp | Check whether a gap is 8 dp or 12 dp, and see which edges are aligned |
+| **Measure** | Lines between the selected element and the other one, drawn in the free space between their edges and labelled in dp; an element inside a container shows the padding on all four sides | Check the padding around an element and see which edges are aligned |
 | **Export** | JSON report, optional PNG screenshot, or capture ZIP | Attach evidence to a bug report |
 | **Updates** | A check for newer versions on GitHub Releases, plus download and installation | Update ViewOwl from within the app |
 | **About** | Version, the MIT licence and third-party credits | Meet licence terms and show the source |
@@ -94,9 +94,9 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
   recommended 48 dp.
 - **“Does this have a TalkBack label?”** Element shows the text,
   `contentDescription`, and the available accessibility properties.
-- **“How wide is this gap?”** Measure reports the gap between two elements in
-  dp and the left/right/top/bottom edge offsets, so you can see which sides
-  line up.
+- **“How wide is this gap?”** Measure draws the distance in the free space
+  between the facing edges: one line for elements that sit next to each other,
+  four padding lines when one element is inside the other.
 - **“Why is this label cut off?”** Strings shows the full text and its
   length, and the preview shows the space available on the screen.
 
@@ -130,6 +130,18 @@ adb shell am broadcast -a eu.mokrzycki.viewowl.DEBUG_PICK \
 adb shell am broadcast -a eu.mokrzycki.viewowl.DEBUG_OPEN_REPORT \
   -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug.DebugReceiver
 ```
+
+When an automated run on a device ends, tell the owner that the phone is free.
+The debug build shows a short toast; the same message is throttled to one per
+10 s.
+
+```bash
+adb shell "am broadcast -n eu.mokrzycki.viewowl.debug/eu.mokrzycki.viewowl.debug.TestStatusReceiver \
+  -a eu.mokrzycki.viewowl.DEBUG_STATUS --es message 'Tests finished — the phone is free to use'"
+```
+
+Send it while ViewOwl is in the foreground. One UI drops broadcasts aimed at a
+manifest receiver in a background app.
 
 The project uses Kotlin 2.2, Jetpack Compose with Material 3, Hilt and KSP,
 MVVM with StateFlow, a Gradle version catalog, Android Lint, and Detekt.

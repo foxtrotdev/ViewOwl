@@ -35,7 +35,10 @@ object HitTester {
         val control = ancestors.drop(listIndex + 2).lastOrNull { node ->
             node.visible && node.isInteractiveControl() && node.bounds.contains(x, y)
         }
-        if (control != null) return control
+        if (control != null && control.uid != hit.uid) return control
+        // A compact element inside the row is a real target: a badge, an icon
+        // panel or a small decoration. Only wide row-level padding falls back.
+        if (hit.bounds.width * 2 <= row.bounds.width) return hit
 
         var closest: NodeSnapshot? = null
         var shortest = Int.MAX_VALUE

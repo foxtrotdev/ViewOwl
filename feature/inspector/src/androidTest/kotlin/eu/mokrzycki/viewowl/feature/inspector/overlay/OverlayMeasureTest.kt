@@ -1,0 +1,158 @@
+package eu.mokrzycki.viewowl.feature.inspector.overlay
+
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.percentOffset
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import eu.mokrzycki.viewowl.core.designsystem.theme.ViewOwlTheme
+import eu.mokrzycki.viewowl.core.model.DeviceInfo
+import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
+import eu.mokrzycki.viewowl.core.model.IntRect
+import eu.mokrzycki.viewowl.core.model.NodeSnapshot
+import eu.mokrzycki.viewowl.core.model.WindowSnapshot
+import eu.mokrzycki.viewowl.core.model.WindowType
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OverlayMeasureTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun measureDescribesBothAxisDistancesAfterTwoTaps() {
+        showOverlay()
+
+        compose.onNodeWithText("Measure").performClick()
+        compose.onNodeWithText("Done").assertExists()
+
+        // The item sits in the middle, the full-screen container is everything else.
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.2f)) }
+
+        compose.onNode(hasContentDescription("dp", substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun doneLeavesMeasureMode() {
+        showOverlay()
+
+        compose.onNodeWithText("Measure").performClick()
+        compose.onNodeWithText("Done").performClick()
+
+        compose.onNodeWithText("Measure").assertExists()
+    }
+
+    private fun showOverlay() {
+        compose.setContent {
+            ViewOwlTheme {
+                InspectorOverlayContent(
+                    snapshot = snapshot(),
+                    onSelected = {},
+                    onOpenAppInfo = {},
+                    onUninstall = {},
+                    onCopyJson = {},
+                    onShareJson = {},
+                    onShareCapture = {},
+                    onPickAgain = {},
+                    onClose = {},
+                )
+            }
+        }
+    }
+
+    private fun snapshot(): InspectionSnapshot {
+        val item = node(2, IntRect(400, 1000, 700, 1300), text = "Item", parent = 1, depth = 1)
+        val root = node(1, IntRect(0, 0, 1080, 2400), children = listOf(item))
+        return InspectionSnapshot(
+            capturedAt = 1L,
+            targetPackage = "com.example",
+            activityClass = null,
+            appInfo = null,
+            windows = listOf(
+                WindowSnapshot(
+                    index = 0,
+                    id = 1,
+                    type = WindowType.APPLICATION,
+                    typeName = WindowType.name(WindowType.APPLICATION),
+                    layer = 0,
+                    active = true,
+                    focused = true,
+                    accessibilityFocused = true,
+                    bounds = IntRect(0, 0, 1080, 2400),
+                    title = "test",
+                    root = root,
+                ),
+            ),
+            device = DeviceInfo("test", "test", "test", "14", 34, 2.625f, 1080, 2400, "en"),
+        )
+    }
+
+    @Suppress("LongParameterList")
+    private fun node(
+        uid: Int,
+        bounds: IntRect,
+        text: String? = null,
+        parent: Int? = null,
+        depth: Int = 0,
+        children: List<NodeSnapshot> = emptyList(),
+    ) = NodeSnapshot(
+        uid = uid,
+        parentUid = parent,
+        windowIndex = 0,
+        depth = depth,
+        indexInParent = 0,
+        className = "android.widget.TextView",
+        packageName = "com.example",
+        viewId = null,
+        text = text,
+        contentDescription = null,
+        hint = null,
+        tooltip = null,
+        paneTitle = null,
+        stateDescription = null,
+        roleDescription = null,
+        error = null,
+        uniqueId = null,
+        bounds = bounds,
+        visible = true,
+        enabled = true,
+        clickable = false,
+        longClickable = false,
+        contextClickable = false,
+        focusable = false,
+        focused = false,
+        scrollable = false,
+        checkable = false,
+        checked = false,
+        selected = false,
+        password = false,
+        editable = false,
+        multiLine = false,
+        textSelectionStart = 0,
+        textSelectionEnd = 0,
+        inputType = 0,
+        maxTextLength = -1,
+        minTextLength = -1,
+        heading = false,
+        liveRegion = 0,
+        drawingOrder = 0,
+        accessibilityFocused = false,
+        screenReaderFocusable = false,
+        showingHintText = false,
+        textSelectable = false,
+        importantForAccessibility = true,
+        actions = emptyList(),
+        extras = emptyMap(),
+        range = null,
+        collection = null,
+        collectionItem = null,
+        children = children,
+    )
+}
