@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2
+
+Changes
+
+• Kotlin 2.3.21 and Hilt 2.58.
+• Build scripts use the compilerOptions DSL for the Java target.
+
 ## 1.5.1
 
 Fixes
