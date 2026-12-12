@@ -31,16 +31,14 @@ fun measurementLines(first: IntRect, second: IntRect): List<MeasurementLine> {
     if (first.isEmpty || second.isEmpty) return emptyList()
     val horizontal = relation(first.left, first.right, second.left, second.right)
     val vertical = relation(first.top, first.bottom, second.top, second.bottom)
-    if (horizontal == Relation.PARTIAL || vertical == Relation.PARTIAL) return emptyList()
-
     val x = midpoint(first.left, first.right, second.left, second.right)
     val y = midpoint(first.top, first.bottom, second.top, second.bottom)
     val lines = mutableListOf<MeasurementLine>()
 
     when {
-        vertical == Relation.DISJOINT && horizontal == Relation.NESTED ->
+        vertical == Relation.DISJOINT && horizontal != Relation.DISJOINT ->
             lines += gapLine(first, second, vertical = true, coordinate = x)
-        horizontal == Relation.DISJOINT && vertical == Relation.NESTED ->
+        horizontal == Relation.DISJOINT && vertical != Relation.DISJOINT ->
             lines += gapLine(first, second, vertical = false, coordinate = y)
         vertical == Relation.NESTED && horizontal == Relation.NESTED -> {
             lines += MeasurementLine(

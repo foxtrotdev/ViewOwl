@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Fixes
+
+• Measure draws the gap between elements that share only part of an axis, for example a short date above a wider line of text.
+
 ## 1.5.0
 
 Changes

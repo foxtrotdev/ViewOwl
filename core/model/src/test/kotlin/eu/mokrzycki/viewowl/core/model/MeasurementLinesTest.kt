@@ -42,7 +42,18 @@ class MeasurementLinesTest {
     }
 
     @Test
-    fun `partial overlap has no free space to measure`() {
+    fun `partial overlap on the other axis still measures the gap`() {
+        val date = IntRect(90, 1090, 280, 1140)
+        val meta = IntRect(200, 1310, 700, 1360)
+
+        val lines = measurementLines(date, meta)
+
+        assertEquals(listOf(MeasurementLine(MeasurementSide.TOP, 240, 1310, 240, 1140)), lines)
+        assertEquals(170, lines.single().distancePx)
+    }
+
+    @Test
+    fun `intersecting elements have no free space to measure`() {
         val upper = IntRect(0, 0, 100, 60)
         val lower = IntRect(0, 40, 100, 100)
 
