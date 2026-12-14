@@ -1,0 +1,127 @@
+Date: 2026-12-14 19:29:44 CET
+$ python3 tools/render-reddit-assets.py
+docs/reddit/01-overview.png: 1600x1200 (173 KB)
+docs/reddit/02-inspect.png: 1600x1200 (207 KB)
+docs/reddit/03-measure.png: 1600x1200 (182 KB)
+docs/reddit/04-export-mcp.png: 1600x1200 (200 KB)
+exit=0
+$ shasum -a 256 -c docs/reddit/SHA256SUMS
+docs/reddit/01-overview.png: OK
+docs/reddit/02-inspect.png: OK
+docs/reddit/03-measure.png: OK
+docs/reddit/04-export-mcp.png: OK
+docs/reddit/video/viewowl-reddit-demo-nobgm.mp4: OK
+docs/reddit/video/viewowl-reddit-demo.mp4: OK
+docs/reddit/video/poster.png: OK
+exit=0
+$ ffprobe docs/reddit/video/viewowl-reddit-demo.mp4
+index=0
+codec_name=h264
+codec_type=video
+width=1920
+height=1080
+r_frame_rate=30/1
+nb_frames=872
+index=1
+codec_name=aac
+codec_type=audio
+sample_rate=48000
+channels=2
+r_frame_rate=0/0
+nb_frames=1365
+duration=29.120000
+size=15115721
+exit=0
+$ ffprobe docs/reddit/video/viewowl-reddit-demo-nobgm.mp4
+index=0
+codec_name=h264
+codec_type=video
+width=1920
+height=1080
+r_frame_rate=30/1
+nb_frames=872
+index=1
+codec_name=aac
+codec_type=audio
+r_frame_rate=0/0
+nb_frames=1365
+duration=29.120000
+size=15115722
+exit=0
+$ video stream identity (BGM vs no-BGM)
+docs/reddit/video/viewowl-reddit-demo.mp4 MD5=94633bf45886c1e69d8b81ac1021b9fb
+docs/reddit/video/viewowl-reddit-demo-nobgm.mp4 MD5=94633bf45886c1e69d8b81ac1021b9fb
+exit=0
+$ file images
+docs/reddit/01-overview.png:   PNG image data, 1600 x 1200, 8-bit/color RGB, non-interlaced
+docs/reddit/02-inspect.png:    PNG image data, 1600 x 1200, 8-bit/color RGB, non-interlaced
+docs/reddit/03-measure.png:    PNG image data, 1600 x 1200, 8-bit/color RGB, non-interlaced
+docs/reddit/04-export-mcp.png: PNG image data, 1600 x 1200, 8-bit/color RGB, non-interlaced
+docs/reddit/video/poster.png:  PNG image data, 1920 x 1080, 8-bit/color RGB, non-interlaced
+exit=0
+$ post body checks (Markdown formatting, APK wording, no question marks or forbidden copy)
+01-sideproject.md: chars=944 checks_ok=True
+02-droidappshowcase.md: chars=1395 checks_ok=True
+03-coolgithubprojects.md: chars=1653 checks_ok=True
+04-opensource.md: chars=1146 checks_ok=True
+05-android.md: chars=1444 checks_ok=True
+ALL_OK
+exit=0
+$ wc -l docs/reddit/research/top-posts-2026-12-14.csv
+     401 docs/reddit/research/top-posts-2026-12-14.csv
+$ curl GitHub URLs
+https://github.com/foxtrotdev/ViewOwl 200
+https://github.com/foxtrotdev/ViewOwl/releases/latest 200
+https://github.com/foxtrotdev/viewowl-mcp 200
+
+--- published post (verified in logged-in session u/RareReturn, 2026-12-14) ---
+URL: https://www.reddit.com/r/SideProject/comments/1ykrwd2/i_built_viewowl_a_floating_lens_that_shows_what/
+Type: video (v.redd.it, 1920x1080, 29 s); title/body from posts/01-sideproject.md; rendered body shows bold sections and bullet lists; no question marks.
+
+--- final audio/video verification (from project out/qa/final-verification.log) ---
+files: mix 1397760 samples, sfx-only 1397760 samples, sr=48000
+OUTPUT_LAG=2032 samples = 42.33 ms = 1.270 f (constant in timeline 1.27 f)
+
+BEAT CUTS
+  beat 12: cut frame 176, audible beat  175.68f, nearest detected  175.36f, residual -0.32f (detected-vs-cut -0.64f)
+  beat 24: cut frame 350, audible beat  349.88f, nearest detected  349.76f, residual -0.12f (detected-vs-cut -0.24f)
+  beat 36: cut frame 524, audible beat  524.09f, nearest detected  523.84f, residual +0.09f (detected-vs-cut -0.16f)
+  beat 48: cut frame 698, audible beat  698.29f, nearest detected  698.24f, residual +0.29f (detected-vs-cut +0.24f)
+
+SFX CUES (absolute peak of the rendered SFX-only track within ±0.12 s of target)
+  S1 lamp switch          target=   2f from=   0f dur=24f | peak=   1.65f residual=-0.35f | peak= -11.4dBFS local_mix_rms= -36.9dBFS gain=+25.4dB
+  S1 push/rise whoosh     target=  60f from=  52f dur=70f | peak=  59.76f residual=-0.24f | peak= -13.1dBFS local_mix_rms= -21.6dBFS gain= +8.5dB
+  S1 beam chime           target=  72f from=  70f dur=22f | peak=  71.89f residual=-0.11f | peak=  -7.8dBFS local_mix_rms= -19.3dBFS gain=+11.5dB
+  S1 hero reseat          target= 142f from= 140f dur=20f | peak= 141.58f residual=-0.42f | peak= -11.0dBFS local_mix_rms= -20.2dBFS gain= +9.2dB
+  S2 window whoosh        target= 188f from= 182f dur=62f | peak= 187.84f residual=-0.16f | peak= -14.9dBFS local_mix_rms= -21.3dBFS gain= +6.3dB
+  S2 scan complete thud   target= 290f from= 288f dur=24f | peak= 289.57f residual=-0.43f | peak= -11.5dBFS local_mix_rms= -20.4dBFS gain= +9.0dB
+  S3 slide whoosh         target= 379f from= 373f dur=58f | peak= 378.82f residual=-0.18f | peak= -15.7dBFS local_mix_rms= -20.9dBFS gain= +5.3dB
+  S3 75.0 dp lock thud    target= 412f from= 410f dur=20f | peak= 411.58f residual=-0.42f | peak= -11.5dBFS local_mix_rms= -19.9dBFS gain= +8.4dB
+  S4 console whoosh       target= 534f from= 528f dur=58f | peak= 533.83f residual=-0.17f | peak= -15.7dBFS local_mix_rms= -21.1dBFS gain= +5.4dB
+  S4 ZIP chime            target= 552f from= 550f dur=22f | peak= 551.65f residual=-0.35f | peak=  -7.7dBFS local_mix_rms= -19.6dBFS gain=+11.9dB
+  S4 last row thud        target= 620f from= 618f dur=20f | peak= 619.57f residual=-0.43f | peak= -11.5dBFS local_mix_rms= -18.6dBFS gain= +7.1dB
+  S5 riser                target= 740f from= 707f dur=62f | peak= 740.65f residual=+0.65f | peak=  -5.9dBFS local_mix_rms= -13.7dBFS gain= +7.8dB
+  S5 wordmark impact      target= 740f from= 724f dur=74f | peak= 740.65f residual=+0.65f | peak=  -5.9dBFS local_mix_rms= -13.7dBFS gain= +7.8dB
+  S5 tagline chime        target= 766f from= 764f dur=22f | peak= 765.67f residual=-0.33f | peak=  -7.7dBFS local_mix_rms= -19.1dBFS gain=+11.4dB
+
+VIDEO IDENTITY
+  bgm   video stream: MD5=94633bf45886c1e69d8b81ac1021b9fb
+  nobgm video stream: MD5=94633bf45886c1e69d8b81ac1021b9fb
+  identical: True
+  out/viewowl-film-final.mp4: mean -21.1 dB, max -2.6 dB
+  out/viewowl-film-final-nobgm.mp4: mean -28.7 dB, max -3.9 dB
+
+--- workbench parity ---
+
+> shotcraft-workbench@0.1.0 parity
+> node scripts/parity.mjs --frames 60,250,430,620,760,860
+
+bundling…
+f60: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 1
+f250: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 0
+f430: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 0
+f620: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 2
+f760: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 2
+f860: ✓ 一致  差异像素 0/2073600 (0.000%)，最大通道差 1
+
+6 帧全部一致，PNG 见 /Users/pc/.agents/skills/video-shotcraft/workbench/.parity
