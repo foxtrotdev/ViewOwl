@@ -101,10 +101,11 @@ internal fun AppPreview(
     val measurementDescription = remember(measurement) {
         val first = measurement?.first
         val second = measurement?.second
-        if (first == null || second == null) {
-            null
-        } else {
-            measurementLines(first.bounds, second.bounds)
+        when {
+            measurement == null -> null
+            first == null -> "Measure mode. Tap an element to start measuring."
+            second == null -> "First element selected. Tap another element to measure."
+            else -> measurementLines(first.bounds, second.bounds)
                 .takeIf { it.isNotEmpty() }
                 ?.joinToString(prefix = "Edge distances in dp: ") {
                     "${it.side.name.lowercase()} ${dp(it.distancePx, snapshot.device.density)}"

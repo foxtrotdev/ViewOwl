@@ -34,7 +34,19 @@ class OverlayMeasureTest {
 
         // The item sits in the middle, the full-screen container is everything else.
         compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription("First element selected", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
         compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.2f)) }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription("dp", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
 
         compose.onNode(hasContentDescription("dp", substring = true), useUnmergedTree = true).assertExists()
     }
