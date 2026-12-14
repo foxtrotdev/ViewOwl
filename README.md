@@ -75,16 +75,6 @@ Open the inspector's overflow menu and choose **Share capture (ZIP)**.
 and optional screenshot on your computer. For live inspection over ADB, use
 ViewOwl DEBUG on Android 11+ and enable its accessibility service.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/images/inspector.png" width="280" alt="Inspector over Settings with the selected LinearLayout">
-  <img src="docs/images/phone.png" width="280" alt="Measure mode showing the distance between a section header and a file name">
-</p>
-
-Left: Inspector over Settings with the selected `LinearLayout`. Right: Measure
-mode showing the distance between a section header and a file name.
-
 ## Requirements and limits
 
 - Screenshots require Android 11+. Windows protected with `FLAG_SECURE` appear
