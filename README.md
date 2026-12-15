@@ -23,7 +23,7 @@ the app.
 ## What it does
 
 <p align="center">
-  <img src="docs/images/features.png" alt="ViewOwl: setup and updates, element inspection, and distance measurement">
+  <a href="docs/images/blueprint.png"><img src="docs/images/blueprint.png" alt="ViewOwl blueprints: inspect any element, measure margins and gaps in dp, and share a capture or connect ViewOwl MCP" width="100%"></a>
 </p>
 
 ViewOwl places a small floating lens over your screen. Tap the lens to freeze
@@ -32,9 +32,10 @@ the screen, then tap any element in the preview to see its details.
 - **Inspect** — App, Element, Hierarchy, Layout and Strings: package and
   version, class and `viewId`, text, TalkBack description, bounds, states,
   actions, containers, margins, dp spacing and the view tree.
-- **Measure** — lines between the selected element and the other one, drawn in
-  the free space between their edges and labelled in dp. An element inside a
-  container shows padding on all four sides; a visual map shows edge alignment.
+- **Measure** — with one element selected, shows its margins to the screen edges
+  in dp. With two elements, shows the gap between them plus the remaining outer
+  margins to the screen edges. Nested elements show padding on all four sides; a
+  visual map shows edge alignment.
 - **Lint** — offline checks for touch targets under 48 dp, missing labels,
   duplicate IDs and off-screen elements.
 - **Export** — JSON report, optional PNG screenshot, or a capture ZIP for bug
