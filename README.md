@@ -67,8 +67,8 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
    settings if needed. To use the optional floating lens instead, turn on
    **Show lens over other apps** in ViewOwl.
 4. **Tap an element** in the preview. Details appear below the screenshot on a
-   phone and to the right on a landscape tablet. **Back to app** returns to
-   the app.
+   phone and to the right on a landscape tablet. **Back to app** or the system
+   **Back** button returns to the app.
 5. **Check for updates** in the **Updates** card to download a new build.
 
 > Inspection works offline. ViewOwl uses the internet for updates.
@@ -88,7 +88,8 @@ ViewOwl DEBUG on Android 11+ and enable its accessibility service.
 - Accessibility APIs expose view structure and properties; text colour, font
   size and third-party string resource names are unavailable.
 - Layout infers containers and spacing from screen geometry.
-- The preview freezes the captured screen; **Back to app** returns to the app.
+- The preview keeps the system navigation bar visible. **Back to app** and the
+  system **Back** button close the overlay and return to the app.
 
 ## Security and privacy
 
