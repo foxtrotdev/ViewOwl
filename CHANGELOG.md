@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0
+
+Features
+
+• Measure shows screen margins for one selected element; two selected elements show their gap plus the remaining outer margins.
+• Open the inspector from the Android accessibility button or shortcut. The optional floating lens is off by default and can be enabled on the home screen.
+
+Fixes
+
+• The overlay keeps the system navigation bar visible and tappable, hides the captured navigation bar from the preview, and closes when you press Back.
+• The preview waits for the screenshot instead of flashing black when opened from the accessibility button.
+
 ## 1.6.0
 
 Changes
