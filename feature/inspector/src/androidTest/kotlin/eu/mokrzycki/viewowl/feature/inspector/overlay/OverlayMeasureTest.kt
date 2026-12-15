@@ -3,12 +3,16 @@ package eu.mokrzycki.viewowl.feature.inspector.overlay
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.percentOffset
+import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import eu.mokrzycki.viewowl.core.designsystem.theme.ViewOwlTheme
 import eu.mokrzycki.viewowl.core.model.DeviceInfo
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
@@ -16,6 +20,8 @@ import eu.mokrzycki.viewowl.core.model.IntRect
 import eu.mokrzycki.viewowl.core.model.NodeSnapshot
 import eu.mokrzycki.viewowl.core.model.WindowSnapshot
 import eu.mokrzycki.viewowl.core.model.WindowType
+import java.io.File
+import java.io.FileOutputStream
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -105,7 +111,60 @@ class OverlayMeasureTest {
         compose.onNodeWithText("Measure").assertExists()
     }
 
-    private fun showOverlay(snapshot: InspectionSnapshot = snapshot()) {
+    @Test
+    fun showsScreenshotWhenCaptureHasImage() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = File(context.cacheDir, "overlay-preview-test.png")
+        val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.RED)
+        }
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+
+        showOverlay(snapshot().copy(screenshotPath = file.absolutePath))
+
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Tap an element to inspect")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNodeWithText("App preview").assertExists()
+        file.delete()
+    }
+
+    @Test
+    fun singleSelectionIgnoresNavigationBarInMargins() {
+        showOverlay(navigationBarHeightPx = 126)
+
+        compose.onNodeWithText("Measure").performClick()
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
+
+        val expected = "Screen margins in dp: top 381.0 dp, bottom 371.0 dp, left 152.4 dp, right 144.8 dp"
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription(expected, substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNode(hasContentDescription(expected, substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun fallsBackToWireframeWhenScreenshotCannotBeLoaded() {
+        showOverlay(snapshot().copy(screenshotPath = "/nonexistent/missing.png"))
+
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Tap a box to inspect")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNodeWithTag("appPreview").assertExists()
+    }
+
+    private fun showOverlay(
+        snapshot: InspectionSnapshot = snapshot(),
+        navigationBarHeightPx: Int = 0,
+    ) {
         compose.setContent {
             ViewOwlTheme {
                 InspectorOverlayContent(
@@ -118,6 +177,7 @@ class OverlayMeasureTest {
                     onShareCapture = {},
                     onPickAgain = {},
                     onClose = {},
+                    navigationBarHeightPx = navigationBarHeightPx,
                 )
             }
         }

@@ -1,6 +1,5 @@
 package eu.mokrzycki.viewowl.feature.inspector.overlay
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -14,7 +13,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -29,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -58,12 +55,12 @@ import eu.mokrzycki.viewowl.core.model.NodeSnapshot
 import eu.mokrzycki.viewowl.core.model.PreviewFrame
 import eu.mokrzycki.viewowl.core.model.measurementLines
 import eu.mokrzycki.viewowl.feature.inspector.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 internal fun AppPreview(
     snapshot: InspectionSnapshot,
+    image: ImageBitmap?,
+    contentHeightPx: Int,
     selected: NodeSnapshot?,
     parent: NodeSnapshot?,
     onPick: (Int) -> Unit,
@@ -71,23 +68,19 @@ internal fun AppPreview(
     onMeasurementChange: (MeasurementSelection?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val image by produceState<ImageBitmap?>(initialValue = null, snapshot.screenshotPath) {
-        value = withContext(Dispatchers.IO) {
-            snapshot.screenshotPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() }
-        }
-    }
     val pick by rememberUpdatedState<(NodeSnapshot) -> Unit> { node ->
         if (measurement == null) onPick(node.uid) else onMeasurementChange(measurement.pick(node))
     }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
-    var magnifiedFrame by remember(snapshot) { mutableStateOf<PreviewFrame?>(null) }
-    val fit = remember(snapshot, viewport) {
-        PreviewFrame.fit(snapshot.device.widthPx, snapshot.device.heightPx, viewport.width, viewport.height)
+    var magnifiedFrame by remember(snapshot, contentHeightPx) { mutableStateOf<PreviewFrame?>(null) }
+    val fit = remember(snapshot, contentHeightPx, viewport) {
+        PreviewFrame.fit(snapshot.device.widthPx, contentHeightPx, viewport.width, viewport.height)
     }
-    val containerBounds = remember(snapshot) {
-        snapshot.targetRoot?.bounds?.takeIf { !it.isEmpty }
+    val containerBounds = remember(snapshot, contentHeightPx) {
+        val bounds = snapshot.targetRoot?.bounds?.takeIf { !it.isEmpty }
             ?: snapshot.targetWindow?.bounds?.takeIf { !it.isEmpty }
             ?: IntRect(0, 0, snapshot.device.widthPx, snapshot.device.heightPx)
+        if (bounds.bottom <= contentHeightPx) bounds else IntRect(bounds.left, bounds.top, bounds.right, contentHeightPx)
     }
     val frame = magnifiedFrame ?: fit
     val currentFrame by rememberUpdatedState(frame)
@@ -95,6 +88,16 @@ internal fun AppPreview(
     val wireframe = remember(snapshot, image) {
         if (image != null) emptyList() else snapshot.allNodes.filter {
             it.visible && !it.bounds.isEmpty && (it.clickable || !it.text.isNullOrBlank())
+        }
+    }
+    val imageSourceHeight = remember(image, snapshot.device.heightPx, contentHeightPx) {
+        val bitmap = image
+        if (bitmap == null) {
+            0
+        } else {
+            (bitmap.height.toLong() * contentHeightPx / snapshot.device.heightPx.toLong())
+                .toInt()
+                .coerceIn(1, bitmap.height)
         }
     }
     val primary = MaterialTheme.colorScheme.primary
@@ -204,6 +207,8 @@ internal fun AppPreview(
                 } else {
                     drawImage(
                         image = bitmap,
+                        srcOffset = IntOffset.Zero,
+                        srcSize = IntSize(bitmap.width, imageSourceHeight),
                         dstOffset = IntOffset(bounds.left, bounds.top),
                         dstSize = IntSize(bounds.width, bounds.height),
                         filterQuality = FilterQuality.Medium,

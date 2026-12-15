@@ -5,7 +5,11 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.WindowInsets
 import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -31,15 +35,26 @@ class InspectorOverlay(
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val lifecycleOwner = OverlayLifecycleOwner()
     private var root: FrameLayout? = null
+    private var backUnregister: (() -> Unit)? = null
     private var shown = false
 
     fun show() {
         if (shown) return
-        val frame = FrameLayout(service).apply {
+        val (windowHeight, navigationBarHeight) = windowMetrics()
+        val frame = object : FrameLayout(service) {
+            override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                if (handleOverlayBackKey(event.keyCode, event.action) { post(onClose) }) return true
+                return super.dispatchKeyEvent(event)
+            }
+        }.apply {
             setBackgroundColor(Color.TRANSPARENT)
+            isFocusable = true
+            isFocusableInTouchMode = true
         }
         OverlayViewOwners.attach(frame, lifecycleOwner)
         lifecycleOwner.onCreate()
+        lifecycleOwner.onStart()
+        lifecycleOwner.onResume()
 
         val compose = ComposeView(service).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
@@ -54,6 +69,7 @@ class InspectorOverlay(
                     onShareCapture = onShareCapture,
                     onPickAgain = onPickAgain,
                     onClose = onClose,
+                    navigationBarHeightPx = navigationBarHeight,
                 )
             }
         }
@@ -67,9 +83,9 @@ class InspectorOverlay(
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            windowHeight,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -83,8 +99,8 @@ class InspectorOverlay(
             windowManager.addView(frame, params)
             root = frame
             shown = true
-            lifecycleOwner.onStart()
-            lifecycleOwner.onResume()
+            frame.requestFocus()
+            registerBackCallback(frame)
         } catch (_: WindowManager.BadTokenException) {
             lifecycleOwner.onDestroy()
             onClose()
@@ -94,8 +110,30 @@ class InspectorOverlay(
         }
     }
 
+    private fun windowMetrics(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = windowManager.currentWindowMetrics
+            val navigationBarHeight = metrics.windowInsets
+                .getInsets(WindowInsets.Type.navigationBars())
+                .bottom
+            val height = (metrics.bounds.height() - navigationBarHeight).coerceAtLeast(1)
+            return height to navigationBarHeight
+        }
+        return WindowManager.LayoutParams.MATCH_PARENT to 0
+    }
+
+    private fun registerBackCallback(frame: FrameLayout) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val dispatcher = frame.findOnBackInvokedDispatcher() ?: return
+        val callback = OnBackInvokedCallback { onClose() }
+        dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+        backUnregister = { dispatcher.unregisterOnBackInvokedCallback(callback) }
+    }
+
     fun destroy() {
         if (!shown) return
+        backUnregister?.invoke()
+        backUnregister = null
         val view = root
         root = null
         shown = false
@@ -106,4 +144,14 @@ class InspectorOverlay(
         }
         lifecycleOwner.onDestroy()
     }
+}
+
+internal fun handleOverlayBackKey(
+    keyCode: Int,
+    action: Int,
+    onDismiss: () -> Unit,
+): Boolean {
+    if (keyCode != KeyEvent.KEYCODE_BACK) return false
+    if (action == KeyEvent.ACTION_UP) onDismiss()
+    return true
 }

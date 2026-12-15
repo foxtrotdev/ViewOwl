@@ -1,5 +1,6 @@
 package eu.mokrzycki.viewowl.feature.inspector.overlay
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,10 +27,13 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,8 @@ import eu.mokrzycki.viewowl.feature.inspector.pages.HierarchyPage
 import eu.mokrzycki.viewowl.feature.inspector.pages.LayoutPage
 import eu.mokrzycki.viewowl.feature.inspector.pages.LintPage
 import eu.mokrzycki.viewowl.feature.inspector.pages.StringsPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun InspectorOverlayContent(
@@ -58,6 +64,7 @@ fun InspectorOverlayContent(
     onShareCapture: (Int?) -> Unit,
     onPickAgain: () -> Unit,
     onClose: () -> Unit,
+    navigationBarHeightPx: Int = 0,
 ) {
     var selectedUid by remember(snapshot) { mutableStateOf<Int?>(null) }
     var tab by remember { mutableStateOf(InspectorTab.ELEMENT) }
@@ -66,6 +73,28 @@ fun InspectorOverlayContent(
     val selected = snapshot.findNode(selectedUid)
     val parent = snapshot.findNode(selected?.parentUid)
     val context = LocalContext.current
+    val previewImage by produceState<PreviewImage>(
+        initialValue = if (snapshot.screenshotPath == null) {
+            PreviewImage.Ready(null)
+        } else {
+            PreviewImage.Loading
+        },
+        key1 = snapshot.screenshotPath,
+    ) {
+        val path = snapshot.screenshotPath
+        if (path != null) {
+            value = PreviewImage.Ready(
+                withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() },
+            )
+        }
+    }
+    val image = when (val state = previewImage) {
+        PreviewImage.Loading -> return
+        is PreviewImage.Ready -> state.image
+    }
+    val previewHeightPx = remember(snapshot, navigationBarHeightPx) {
+        (snapshot.device.heightPx - navigationBarHeightPx).coerceAtLeast(1)
+    }
 
     fun select(uid: Int, switchToElement: Boolean) {
         selectedUid = uid
@@ -83,6 +112,8 @@ fun InspectorOverlayContent(
                 val preview: @Composable (Modifier) -> Unit = { modifier ->
                     AppPreview(
                         snapshot = snapshot,
+                        image = image,
+                        contentHeightPx = previewHeightPx,
                         selected = selected,
                         parent = parent,
                         onPick = { select(it, true) },
@@ -134,6 +165,11 @@ fun InspectorOverlayContent(
             }
         }
     }
+}
+
+private sealed interface PreviewImage {
+    data object Loading : PreviewImage
+    data class Ready(val image: ImageBitmap?) : PreviewImage
 }
 
 @Composable
