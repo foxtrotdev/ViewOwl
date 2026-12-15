@@ -102,6 +102,59 @@ class MeasurementLinesTest {
     fun `empty rectangles have no lines`() {
         assertTrue(measurementLines(IntRect.EMPTY, IntRect(0, 0, 10, 10)).isEmpty())
         assertTrue(measurementLines(IntRect(0, 0, 10, 10), IntRect.EMPTY).isEmpty())
+        assertTrue(measurementLines(IntRect(0, 0, 100, 100), IntRect(10, 10, 20, 20), IntRect.EMPTY).isEmpty())
+    }
+
+    @Test
+    fun `stacked elements keep the gap and measure remaining sides to the screen`() {
+        val container = IntRect(0, 0, 1000, 1000)
+        val upper = IntRect(100, 100, 400, 200)
+        val lower = IntRect(100, 300, 400, 400)
+
+        val lines = measurementLines(upper, lower, container)
+
+        assertEquals(7, lines.size)
+        // Gap between facing edges.
+        assertEquals(MeasurementLine(MeasurementSide.TOP, 250, 300, 250, 200), lines.first { it.distancePx == 100 && it.fromY != it.toY })
+        // Outer sides of both elements to the container.
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.TOP, 250, 100, 250, 0)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.BOTTOM, 250, 400, 250, 1000)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.LEFT, 100, 150, 0, 150)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.RIGHT, 400, 150, 1000, 150)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.LEFT, 100, 350, 0, 350)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.RIGHT, 400, 350, 1000, 350)))
+        assertFalse(lines.contains(MeasurementLine(MeasurementSide.BOTTOM, 250, 200, 250, 1000)))
+        assertFalse(lines.contains(MeasurementLine(MeasurementSide.TOP, 250, 300, 250, 0)))
+    }
+
+    @Test
+    fun `nested elements measure inner padding and outer margins to the screen`() {
+        val container = IntRect(0, 0, 1000, 1000)
+        val card = IntRect(100, 100, 900, 900)
+        val icon = IntRect(400, 400, 600, 600)
+
+        val lines = measurementLines(card, icon, container)
+
+        assertEquals(8, lines.size)
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.TOP, 500, 400, 500, 100)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.BOTTOM, 500, 600, 500, 900)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.LEFT, 400, 500, 100, 500)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.RIGHT, 600, 500, 900, 500)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.TOP, 500, 100, 500, 0)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.BOTTOM, 500, 900, 500, 1000)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.LEFT, 100, 500, 0, 500)))
+        assertTrue(lines.contains(MeasurementLine(MeasurementSide.RIGHT, 900, 500, 1000, 500)))
+    }
+
+    @Test
+    fun `container selected with a nested item does not duplicate the same lines`() {
+        val container = IntRect(0, 0, 1000, 1000)
+        val item = IntRect(400, 400, 600, 600)
+
+        val lines = measurementLines(container, item, container)
+
+        assertEquals(4, lines.size)
+        assertEquals(setOf(MeasurementSide.TOP, MeasurementSide.BOTTOM, MeasurementSide.LEFT, MeasurementSide.RIGHT), lines.map { it.side }.toSet())
     }
 
     private fun inside(rect: IntRect, x: Int, y: Int): Boolean =

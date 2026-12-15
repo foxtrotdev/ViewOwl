@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import eu.mokrzycki.viewowl.core.designsystem.theme.measureColor
 import eu.mokrzycki.viewowl.core.model.HitTester
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
+import eu.mokrzycki.viewowl.core.model.IntRect
 import eu.mokrzycki.viewowl.core.model.MeasurementLine
 import eu.mokrzycki.viewowl.core.model.MeasurementSide
 import eu.mokrzycki.viewowl.core.model.NodeSnapshot
@@ -83,6 +84,11 @@ internal fun AppPreview(
     val fit = remember(snapshot, viewport) {
         PreviewFrame.fit(snapshot.device.widthPx, snapshot.device.heightPx, viewport.width, viewport.height)
     }
+    val containerBounds = remember(snapshot) {
+        snapshot.targetRoot?.bounds?.takeIf { !it.isEmpty }
+            ?: snapshot.targetWindow?.bounds?.takeIf { !it.isEmpty }
+            ?: IntRect(0, 0, snapshot.device.widthPx, snapshot.device.heightPx)
+    }
     val frame = magnifiedFrame ?: fit
     val currentFrame by rememberUpdatedState(frame)
     val magnified = magnifiedFrame != null
@@ -98,18 +104,30 @@ internal fun AppPreview(
     val labelSurface = MaterialTheme.colorScheme.surface
     val measure = measureColor
     val textMeasurer = rememberTextMeasurer()
-    val measurementDescription = remember(measurement) {
+    val measurementDescription = remember(measurement, containerBounds) {
         val first = measurement?.first
         val second = measurement?.second
         when {
             measurement == null -> null
             first == null -> "Measure mode. Tap an element to start measuring."
-            second == null -> "First element selected. Tap another element to measure."
-            else -> measurementLines(first.bounds, second.bounds)
+            second == null -> measurementLines(containerBounds, first.bounds)
                 .takeIf { it.isNotEmpty() }
-                ?.joinToString(prefix = "Edge distances in dp: ") {
+                ?.joinToString(prefix = "Screen margins in dp: ") {
                     "${it.side.name.lowercase()} ${dp(it.distancePx, snapshot.device.density)}"
                 }
+            else -> {
+                val pair = measurementLines(first.bounds, second.bounds)
+                val all = measurementLines(first.bounds, second.bounds, containerBounds)
+                val margins = all.filterNot { it in pair }
+                listOfNotNull(
+                    pair.takeIf { it.isNotEmpty() }?.joinToString(prefix = "Edge distances in dp: ") {
+                        "${it.side.name.lowercase()} ${dp(it.distancePx, snapshot.device.density)}"
+                    },
+                    margins.takeIf { it.isNotEmpty() }?.joinToString(prefix = "Screen margins in dp: ") {
+                        "${it.side.name.lowercase()} ${dp(it.distancePx, snapshot.device.density)}"
+                    },
+                ).joinToString(". ").ifEmpty { null }
+            }
         }
     }
 
@@ -204,6 +222,7 @@ internal fun AppPreview(
                     drawMeasurement(
                         frame = frame,
                         selection = measurement,
+                        containerBounds = containerBounds,
                         primary = primary,
                         measure = measure,
                         labelSurface = labelSurface,
@@ -221,6 +240,7 @@ private const val BOLD_MEASURE_STYLE = false
 private fun DrawScope.drawMeasurement(
     frame: PreviewFrame,
     selection: MeasurementSelection,
+    containerBounds: IntRect,
     primary: Color,
     measure: Color,
     labelSurface: Color,
@@ -237,7 +257,7 @@ private fun DrawScope.drawMeasurement(
         }
     }
     val first = selection.first ?: return
-    val second = selection.second ?: return
+    val second = selection.second
     val placed = mutableListOf<Rect>()
     val area = Rect(
         frame.bounds.left.toFloat(),
@@ -245,7 +265,11 @@ private fun DrawScope.drawMeasurement(
         frame.bounds.right.toFloat(),
         frame.bounds.bottom.toFloat(),
     )
-    val lines = measurementLines(first.bounds, second.bounds)
+    val lines = if (second == null) {
+        measurementLines(containerBounds, first.bounds)
+    } else {
+        measurementLines(first.bounds, second.bounds, containerBounds)
+    }
     val shaft = if (bold) 2.dp.toPx() else 1.5.dp.toPx()
     val halo = if (bold) 3.dp.toPx() else 1.2.dp.toPx()
     val headLength = if (bold) 8.dp.toPx() else 7.dp.toPx()

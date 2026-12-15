@@ -26,6 +26,25 @@ class OverlayMeasureTest {
     val compose = createComposeRule()
 
     @Test
+    fun singleSelectionShowsScreenMargins() {
+        showOverlay()
+
+        compose.onNodeWithText("Measure").performClick()
+        compose.onNodeWithText("Done").assertExists()
+
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
+
+        val expected = "Screen margins in dp: top 381.0 dp, bottom 419.0 dp, left 152.4 dp, right 144.8 dp"
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription(expected, substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNode(hasContentDescription(expected, substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun measureDescribesBothAxisDistancesAfterTwoTaps() {
         showOverlay()
 
@@ -36,19 +55,44 @@ class OverlayMeasureTest {
         compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
         compose.waitUntil(timeoutMillis = 5_000) {
             compose
-                .onAllNodes(hasContentDescription("First element selected", substring = true), useUnmergedTree = true)
+                .onAllNodes(hasContentDescription("Screen margins in dp", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
         compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.2f)) }
         compose.waitUntil(timeoutMillis = 5_000) {
             compose
-                .onAllNodes(hasContentDescription("dp", substring = true), useUnmergedTree = true)
+                .onAllNodes(hasContentDescription("Edge distances in dp", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
 
-        compose.onNode(hasContentDescription("dp", substring = true), useUnmergedTree = true).assertExists()
+        compose.onNode(hasContentDescription("Edge distances in dp", substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun twoElementsShowGapAndRemainingScreenMargins() {
+        showOverlay(twoItemsSnapshot())
+
+        compose.onNodeWithText("Measure").performClick()
+        compose.onNodeWithText("Done").assertExists()
+
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.2083f)) }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription("Screen margins in dp", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.375f)) }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(hasContentDescription("Edge distances in dp", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNode(hasContentDescription("Edge distances in dp", substring = true), useUnmergedTree = true).assertExists()
+        compose.onNode(hasContentDescription("Screen margins in dp", substring = true), useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -61,11 +105,11 @@ class OverlayMeasureTest {
         compose.onNodeWithText("Measure").assertExists()
     }
 
-    private fun showOverlay() {
+    private fun showOverlay(snapshot: InspectionSnapshot = snapshot()) {
         compose.setContent {
             ViewOwlTheme {
                 InspectorOverlayContent(
-                    snapshot = snapshot(),
+                    snapshot = snapshot,
                     onSelected = {},
                     onOpenAppInfo = {},
                     onUninstall = {},
@@ -81,7 +125,16 @@ class OverlayMeasureTest {
 
     private fun snapshot(): InspectionSnapshot {
         val item = node(2, IntRect(400, 1000, 700, 1300), text = "Item", parent = 1, depth = 1)
-        val root = node(1, IntRect(0, 0, 1080, 2400), children = listOf(item))
+        return snapshotWith(node(1, IntRect(0, 0, 1080, 2400), children = listOf(item)))
+    }
+
+    private fun twoItemsSnapshot(): InspectionSnapshot {
+        val upper = node(2, IntRect(400, 400, 700, 600), text = "Upper", parent = 1, depth = 1)
+        val lower = node(3, IntRect(400, 800, 700, 1000), text = "Lower", parent = 1, depth = 1)
+        return snapshotWith(node(1, IntRect(0, 0, 1080, 2400), children = listOf(upper, lower)))
+    }
+
+    private fun snapshotWith(root: NodeSnapshot): InspectionSnapshot {
         return InspectionSnapshot(
             capturedAt = 1L,
             targetPackage = "com.example",

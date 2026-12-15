@@ -62,6 +62,73 @@ fun measurementLines(first: IntRect, second: IntRect): List<MeasurementLine> {
     return lines.filter { it.distancePx > 0 }
 }
 
+/**
+ * Pair lines plus the remaining screen margins around the selected elements:
+ * - nested elements keep their four padding lines and the outer element gets
+ *   its margins to the screen container,
+ * - disjoint elements keep the gap lines between their facing edges and the
+ *   outer sides of both elements are measured to the screen container,
+ * - lines that would cross the other selected element are skipped.
+ */
+fun measurementLines(first: IntRect, second: IntRect, container: IntRect): List<MeasurementLine> {
+    if (first.isEmpty || second.isEmpty || container.isEmpty) return emptyList()
+    val pair = measurementLines(first, second)
+    val margins = mutableListOf<MeasurementLine>()
+
+    if (contains(first, second)) {
+        margins += measurementLines(container, first).filter { !it.crosses(second) }
+    } else if (contains(second, first)) {
+        margins += measurementLines(container, second).filter { !it.crosses(first) }
+    } else {
+        val excludedFirst = mutableSetOf<MeasurementSide>()
+        val excludedSecond = mutableSetOf<MeasurementSide>()
+        if (relation(first.left, first.right, second.left, second.right) == Relation.DISJOINT) {
+            if (first.right <= second.left) {
+                excludedFirst += MeasurementSide.RIGHT
+                excludedSecond += MeasurementSide.LEFT
+            } else {
+                excludedSecond += MeasurementSide.RIGHT
+                excludedFirst += MeasurementSide.LEFT
+            }
+        }
+        if (relation(first.top, first.bottom, second.top, second.bottom) == Relation.DISJOINT) {
+            if (first.bottom <= second.top) {
+                excludedFirst += MeasurementSide.BOTTOM
+                excludedSecond += MeasurementSide.TOP
+            } else {
+                excludedSecond += MeasurementSide.BOTTOM
+                excludedFirst += MeasurementSide.TOP
+            }
+        }
+        margins += measurementLines(container, first).filter {
+            it.side !in excludedFirst && !it.crosses(second)
+        }
+        margins += measurementLines(container, second).filter {
+            it.side !in excludedSecond && !it.crosses(first)
+        }
+    }
+
+    return (pair + margins).distinct()
+}
+
+private fun contains(outer: IntRect, inner: IntRect): Boolean =
+    inner.left >= outer.left && inner.right <= outer.right &&
+        inner.top >= outer.top && inner.bottom <= outer.bottom
+
+private fun MeasurementLine.crosses(rect: IntRect): Boolean {
+    val minX = minOf(fromX, toX)
+    val maxX = maxOf(fromX, toX)
+    val minY = minOf(fromY, toY)
+    val maxY = maxOf(fromY, toY)
+    return if (fromY == toY) {
+        fromY > rect.top && fromY < rect.bottom && maxX > rect.left && minX < rect.right
+    } else if (fromX == toX) {
+        fromX > rect.left && fromX < rect.right && maxY > rect.top && minY < rect.bottom
+    } else {
+        false
+    }
+}
+
 private enum class Relation { DISJOINT, NESTED, PARTIAL }
 
 private fun relation(aLow: Int, aHigh: Int, bLow: Int, bHigh: Int): Relation = when {
