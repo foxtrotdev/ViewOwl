@@ -199,7 +199,7 @@ def panel_inspect(canvas: Image.Image, x: int, y: int, w: int, h: int) -> None:
     for num, (rx, ry) in [(1, (0.50, 0.30)), (2, (0.74, 0.57)), (3, (0.48, 0.70))]:
         badge(canvas, round(bx + bw * rx), round(by + bh * ry), num)
     legend(canvas, x + 26, y + 536, w - 52, [
-        "Live preview freezes the app under the lens",
+        "Live preview freezes the app under inspection",
         "Tabs: App, Element, Hierarchy, Layout, Strings, Lint",
         "Parent, Next, First child and one-tap copy actions",
     ])

@@ -1,9 +1,9 @@
 # ViewOwl
 
-Inspect Android interfaces directly on a phone or tablet. Open the floating
-lens over another app, tap a button or label, and see its bounds, text and
-accessibility details. To explore the same screen with an AI assistant on your
-computer, share a capture ZIP with the companion
+Inspect Android interfaces directly on a phone or tablet. Press the
+accessibility button or shortcut over another app, tap a button or label, and
+see its bounds, text and accessibility details. To explore the same screen with
+an AI assistant on your computer, share a capture ZIP with the companion
 [ViewOwl MCP server](https://github.com/foxtrotdev/viewowl-mcp).
 
 [![Android CI](https://github.com/foxtrotdev/ViewOwl/actions/workflows/android.yml/badge.svg)](https://github.com/foxtrotdev/ViewOwl/actions/workflows/android.yml)
@@ -12,7 +12,7 @@ computer, share a capture ZIP with the companion
 [![Latest release](https://img.shields.io/github/v/release/foxtrotdev/ViewOwl)](https://github.com/foxtrotdev/ViewOwl/releases)
 
 <p align="center">
-  <img src="docs/images/home.png" width="200" alt="ViewOwl setup and floating lens setting on a phone">
+  <img src="docs/images/home.png" width="200" alt="ViewOwl setup and accessibility service state on a phone">
   <img src="docs/images/tablet.png" width="500" alt="Selected element and its properties on a landscape tablet">
 </p>
 
@@ -26,8 +26,10 @@ the app.
   <a href="docs/images/blueprint.png"><img src="docs/images/blueprint.png" alt="ViewOwl blueprints: inspect any element, measure margins and gaps in dp, and share a capture or connect ViewOwl MCP" width="100%"></a>
 </p>
 
-ViewOwl places a small floating lens over your screen. Tap the lens to freeze
-the screen, then tap any element in the preview to see its details.
+Press the accessibility button or shortcut while another app is open. ViewOwl
+freezes the screen; tap any element in the preview to see its details. An
+optional Floating lens (off by default) lets you tap a lens over other apps
+instead.
 
 - **Inspect** — App, Element, Hierarchy, Layout and Strings: package and
   version, class and `viewId`, text, TalkBack description, bounds, states,
@@ -60,11 +62,13 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
 2. **Open ViewOwl** and tap **Open accessibility settings**. Select **ViewOwl**
    and turn it on. On Android 13 and later, you may first need to select
    **Allow restricted settings** in App info.
-3. **Open the app you want to inspect** and tap the floating lens. If the lens
-   is hidden, turn on **Show lens over other apps** in ViewOwl.
+3. **Open the app you want to inspect** and press the accessibility button or
+   shortcut. Set ViewOwl as the shortcut target in Android accessibility
+   settings if needed. To use the optional floating lens instead, turn on
+   **Show lens over other apps** in ViewOwl.
 4. **Tap an element** in the preview. Details appear below the screenshot on a
-   phone and to the right on a landscape tablet. **Back to app** returns to the
-   app; **×** hides the lens, and the switch in ViewOwl restores it.
+   phone and to the right on a landscape tablet. **Back to app** returns to
+   the app.
 5. **Check for updates** in the **Updates** card to download a new build.
 
 > Inspection works offline. ViewOwl uses the internet for updates.
@@ -93,8 +97,9 @@ ViewOwl DEBUG on Android 11+ and enable its accessibility service.
   APK when you choose to update.
 - Before installation it verifies the APK's SHA-256 checksum and confirms that
   its signature matches the installed app; invalid downloads are deleted.
-- `BIND_ACCESSIBILITY_SERVICE` reads the view tree on demand when you tap the
-  lens. `QUERY_ALL_PACKAGES` provides local metadata about the inspected app.
+- `BIND_ACCESSIBILITY_SERVICE` reads the view tree on demand when you press the
+  accessibility button or tap the optional lens. `QUERY_ALL_PACKAGES` provides
+  local metadata about the inspected app.
 - Screenshots are optional and stored in the app cache. Export opens the
   Android share sheet, where you choose where to send the report.
 - Keep signing keys, keystores and `local.properties` outside Git.
@@ -128,13 +133,13 @@ MVVM with StateFlow, a Gradle version catalog, Android Lint and Detekt.
 ```text
 :app, :feature:home, :feature:inspector   Hilt app, Home, and inspector screens
 :core:model, :core:data, :core:inspection  Models, lint, layout, repositories, JSON/ZIP export
-:core:designsystem, :service              Compose theme; AccessibilityService, lens, overlay
+:core:designsystem, :service              Compose theme; AccessibilityService, accessibility button, optional lens, overlay
 ```
 
 See [Architecture](docs/ARCHITECTURE.md) for module dependencies and report
 flow, and [Releasing](docs/RELEASING.md) for the release workflow. Start with
 `:core:model` for pure Kotlin behavior and tests, `:feature:inspector` for the
-Compose UI, and `:service` for the lens, screen capture and overlay.
+Compose UI, and `:service` for the accessibility button, optional lens, screen capture and overlay.
 
 <details>
 <summary><strong>Debug run commands and test status broadcast</strong></summary>

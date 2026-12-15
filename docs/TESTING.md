@@ -28,20 +28,24 @@ gitleaks detect --source . --redact --log-opts="--all"
 ## Device test
 
 1. Install **ViewOwl DEBUG** and enable its accessibility service.
-2. Open Android Settings, tap the lens, and select an element near the bottom
-   of the preview. The details should open on a phone and appear on the right
-   on a landscape tablet.
-3. Choose **Measure**. Select two elements, zoom in, and verify that the
-   measurement in dp stays the same. Tap one of the selected elements again,
-   then select a different element and check the new measurement.
+2. Open Android Settings, press the accessibility button, and select an element
+   near the bottom of the preview. The details should open on a phone and
+   appear on the right on a landscape tablet.
+3. Choose **Measure**. Tap one element to see its margins to the screen edges.
+   Tap a second element to see the gap between them plus the remaining outer
+   margins. Zoom in and verify that the values in dp stay the same.
 4. In **Hierarchy**, expand a branch and select a row. Check that the
    selection appears in the preview. Use **Back to app** to return to Settings.
-5. Hide the lens with **×**, then restore it with the switch in ViewOwl.
+5. Press the accessibility button again to reopen the inspector.
+6. Press the system **Back** button; the overlay should close while the app
+   underneath stays open.
+7. Turn on **Show lens over other apps** in ViewOwl and verify that the optional
+   floating lens appears over Settings and opens the same preview. Turn it off
+   again to check that the lens disappears.
 
 The ADB scripts in `docs/` target a dedicated Pixel 8 emulator and use
 its touch coordinates.
 
-- `test-preview-lens.sh` verifies that the lens can be hidden and restored.
 - `test-hierarchy-touch.sh` checks the separate touch areas for selecting
   and expanding. Select **Mobile network security** in the **Network & internet**
   preview before running it.
@@ -67,9 +71,10 @@ The AVD is created by pointing `image.sysdir.1` at that image, because
 ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-The Compose tests render the home screen with fixed state. They cover setup
-and service recovery, toggling the labeled lens setting, updates, the
-accessibility status pill at large font sizes, and the licence dialog.
+The Compose tests render the home screen with fixed state. They cover setup,
+service recovery, the accessibility button ready state, the optional floating
+lens toggle (off by default), updates, the accessibility status pill at large
+font sizes, and the licence dialog.
 
 `ANDROID_SERIAL` picks the device when more than one is attached. The tests
 use Espresso 3.7 and scroll the lazy list before asserting, because Compose

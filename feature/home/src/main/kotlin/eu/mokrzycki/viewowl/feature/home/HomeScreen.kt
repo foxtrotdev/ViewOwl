@@ -88,8 +88,10 @@ fun HomeScreen(
                                 "Android accessibility settings. On Android 13+ you may need to allow restricted settings first."
                             !state.controllerConnected -> "Waiting for the service to connect… " +
                                 "If this continues, turn ViewOwl off and on in accessibility settings."
-                            !state.bubbleEnabled -> "The floating lens is hidden. Turn it on below to inspect another app."
-                            else -> "Tap the lens over any app, then choose an element to see its details."
+                            state.bubbleEnabled -> "Press the accessibility button or tap the floating lens over any app, " +
+                                "then choose an element to see its details."
+                            else -> "Press the accessibility button or shortcut over any app, " +
+                                "then choose an element to see its details."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -120,7 +122,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Show lens over other apps", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                text = "Tap the lens to inspect. Tap × beside it to hide the lens.",
+                                text = "Off by default. Turn it on to tap the lens over other apps; tap × beside it to hide it.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

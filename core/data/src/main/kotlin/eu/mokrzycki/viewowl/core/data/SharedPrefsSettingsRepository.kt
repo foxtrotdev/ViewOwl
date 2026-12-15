@@ -16,7 +16,7 @@ class SharedPrefsSettingsRepository @Inject constructor(
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _bubbleEnabled = MutableStateFlow(prefs.getBoolean(KEY_BUBBLE, true))
+    private val _bubbleEnabled = MutableStateFlow(prefs.getBoolean(KEY_BUBBLE, false))
     override val bubbleEnabled: StateFlow<Boolean> = _bubbleEnabled.asStateFlow()
 
     override fun setBubbleEnabled(enabled: Boolean) {

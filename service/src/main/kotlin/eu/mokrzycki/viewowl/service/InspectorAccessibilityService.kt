@@ -1,5 +1,6 @@
 package eu.mokrzycki.viewowl.service
 
+import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
@@ -59,6 +60,7 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var bubbleJob: Job? = null
     private var captureExportJob: Job? = null
     private var bubble: BubbleController? = null
+    private var accessibilityButtonController: AccessibilityButtonController? = null
     private var overlay: InspectorOverlay? = null
     private var preparing = false
     private var liveCaptureInProgress = false
@@ -68,12 +70,23 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var lastActivity: String? = null
     private var lastWindowChangeAt = 0L
 
+    private val accessibilityButtonCallback = object : AccessibilityButtonController.AccessibilityButtonCallback() {
+        override fun onClicked(controller: AccessibilityButtonController) {
+            startPick()
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Accessibility service connected")
         controller.attach(this)
         if (bubble == null) {
             bubble = BubbleController(this, settings) { startPick() }
+        }
+        if (accessibilityButtonController == null) {
+            accessibilityButtonController = getAccessibilityButtonController().also {
+                it.registerAccessibilityButtonCallback(accessibilityButtonCallback, handler)
+            }
         }
         // Do not flash the bubble over ViewOwl itself when the service reconnects.
         val activePackage = rootInActiveWindow?.packageName?.toString()
@@ -390,6 +403,8 @@ class InspectorAccessibilityService : AccessibilityService() {
         pickToken++
         handler.removeCallbacksAndMessages(null)
         controller.detach(this)
+        accessibilityButtonController?.unregisterAccessibilityButtonCallback(accessibilityButtonCallback)
+        accessibilityButtonController = null
         bubbleJob?.cancel()
         scope.cancel()
         bubble?.destroy()

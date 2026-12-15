@@ -151,20 +151,22 @@ class HomeScreenTest {
     }
 
     @Test
-    fun explainsHowToRestoreHiddenLens() {
-        show(HomeUiState(accessibilityEnabled = true, controllerConnected = true, bubbleEnabled = false))
+    fun readyExplainsAccessibilityButtonWhenLensIsOff() {
+        show(HomeUiState(accessibilityEnabled = true, controllerConnected = true))
 
-        compose.onNodeWithText("The floating lens is hidden. Turn it on below to inspect another app.")
+        compose.onNodeWithText("Press the accessibility button or shortcut over any app", substring = true)
             .assertIsDisplayed()
+        scrollTo("FLOATING LENS")
+        compose.onNodeWithText("FLOATING LENS").assertIsDisplayed()
     }
 
     @Test
-    fun tappingTheLensSettingTogglesIt() {
-        var enabled = true
-        show(HomeUiState(bubbleEnabled = true), onToggleBubble = { enabled = it })
+    fun tappingTheLensSettingTurnsItOnByDefaultOff() {
+        var enabled = false
+        show(HomeUiState(bubbleEnabled = false), onToggleBubble = { enabled = it })
 
         compose.onNode(hasText("Show lens over other apps") and isToggleable()).performClick()
-        assertTrue(!enabled)
+        assertTrue(enabled)
     }
 
     @Test

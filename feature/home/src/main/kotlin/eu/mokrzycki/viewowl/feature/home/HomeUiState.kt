@@ -25,7 +25,7 @@ sealed interface UpdateUiState {
 data class HomeUiState(
     val accessibilityEnabled: Boolean = false,
     val controllerConnected: Boolean = false,
-    val bubbleEnabled: Boolean = true,
+    val bubbleEnabled: Boolean = false,
     val lastInspection: LastInspection? = null,
     val currentVersion: String = "",
     val githubUrl: String = "",

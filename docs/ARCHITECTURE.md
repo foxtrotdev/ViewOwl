@@ -1,12 +1,13 @@
 # ViewOwl architecture
 
-ViewOwl is a modular Android app. The main flow uses the floating lens and
-inspector overlay. A dedicated activity displays the full report.
+ViewOwl is a modular Android app. The main flow uses the accessibility button
+and inspector overlay; an optional floating lens is off by default. A dedicated
+activity displays the full report.
 
 | Layer | Modules | Responsibilities |
 | --- | --- | --- |
 | Domain | `:core:model` | Models, geometry, hit testing, layout analysis, and accessibility rules in pure Kotlin |
-| Android adapters | `:core:data`, `:core:inspection` | Contracts, inspection state, preferences, package metadata, view capture, and export |
+| Android adapters | `:core:data`, `:core:inspection` | Contracts, inspection state, package metadata, view capture, and export |
 | Presentation | `:feature:home`, `:feature:inspector`, `:core:designsystem` | Compose, ViewModels, screen state, and shared components |
 | Application entry points | `:app`, `:service` | Hilt, activities, the accessibility service, overlay lifecycle, and screenshots |
 
