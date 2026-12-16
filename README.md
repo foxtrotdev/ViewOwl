@@ -1,7 +1,7 @@
 # ViewOwl
 
-Inspect Android interfaces directly on a phone or tablet. Press the
-accessibility button or shortcut over another app, tap a button or label, and
+Inspect Android interfaces directly on a phone or tablet. Tap the ViewOwl owl
+handle on the left screen edge over another app, pick a button or label, and
 see its bounds, text and accessibility details. To explore the same screen with
 an AI assistant on your computer, share a capture ZIP with the companion
 [ViewOwl MCP server](https://github.com/foxtrotdev/viewowl-mcp).
@@ -12,8 +12,8 @@ an AI assistant on your computer, share a capture ZIP with the companion
 [![Latest release](https://img.shields.io/github/v/release/foxtrotdev/ViewOwl)](https://github.com/foxtrotdev/ViewOwl/releases)
 
 <p align="center">
-  <img src="docs/images/home.png" width="200" alt="ViewOwl setup and accessibility service state on a phone">
-  <img src="docs/images/tablet.png" width="500" alt="Selected element and its properties on a landscape tablet">
+  <img src="docs/images/home.png" width="200" alt="ViewOwl home screen with owl handle setting and available update">
+  <img src="docs/images/tablet.png" width="500" alt="ViewOwl overlay with element details on a landscape tablet">
 </p>
 
 Inspection runs locally on your phone or tablet, with no account, cloud service
@@ -26,27 +26,35 @@ the app.
   <a href="docs/images/blueprint.png"><img src="docs/images/blueprint.png" alt="ViewOwl blueprints: inspect any element, measure margins and gaps in dp, and share a capture or connect ViewOwl MCP" width="100%"></a>
 </p>
 
-Press the accessibility button or shortcut while another app is open. ViewOwl
-freezes the screen; tap any element in the preview to see its details. An
-optional Floating lens (off by default) lets you tap a lens over other apps
-instead.
+Tap the ViewOwl owl on the left screen edge while another app is open. ViewOwl
+freezes the screen; tap any element in the preview to open its element sheet.
+The owl handle is on by default: drag it up or down and tap it to inspect.
 
-- **Inspect** — App, Element, Hierarchy, Layout and Strings: package and
-  version, class and `viewId`, text, TalkBack description, bounds, states,
+- **Inspect** — tap an element to see its class, id, text and bounds. **More
+  details** opens the report with Element, Hierarchy, Layout, Strings and Lint
+  tabs: package and version, `viewId`, TalkBack description, bounds, states,
   actions, containers, margins, dp spacing and the view tree.
+- **App** — opens the inspected application card with actions: **Open app
+  info**, **Uninstall app**, **Open in Play Store**, **Copy issue summary**,
+  **Copy device & display info**, **Copy package name**, **Copy app version**
+  and **Copy screen name**.
 - **Measure** — with one element selected, shows its margins to the screen edges
   in dp. With two elements, shows the gap between them plus the remaining outer
   margins to the screen edges. Nested elements show padding on all four sides; a
   visual map shows edge alignment.
 - **Lint** — offline checks for touch targets under 48 dp, missing labels,
-  duplicate IDs and off-screen elements.
-- **Export** — JSON report, optional PNG screenshot, or a capture ZIP for bug
-  reports.
+  duplicate IDs and off-screen elements. **Copy lint findings** copies the list.
+- **Share and export** — the overflow menu offers **Capture again**, **Copy
+  JSON**, **Share JSON**, **Share screenshot (PNG)** and **Share capture (ZIP)**
+  (report, optional screenshot and hierarchy). Copy actions confirm with
+  **Copied to clipboard** inside the overlay.
 - **MCP** — [ViewOwl MCP](https://github.com/foxtrotdev/viewowl-mcp) reads the
   report and optional screenshot on your computer, or captures a live screen
   over ADB with the debug build on Android 11+.
 - **Updates** — checks GitHub Releases and downloads and installs an APK from
-  within the app. **About** shows the version, MIT licence and credits.
+  within the app. When a newer version is available, the Updates card shows an
+  amber left rail and a pulsing dot next to the title. **About** shows the
+  version, MIT licence and credits.
 
 It works for testers, designers and app owners checking a running screen;
 Android developers inspecting IDs, bounds, spacing and hierarchy; and people
@@ -62,13 +70,13 @@ You need a phone or tablet running Android 8.0 (API 26) or later.
 2. **Open ViewOwl** and tap **Open accessibility settings**. Select **ViewOwl**
    and turn it on. On Android 13 and later, you may first need to select
    **Allow restricted settings** in App info.
-3. **Open the app you want to inspect** and press the accessibility button or
-   shortcut. Set ViewOwl as the shortcut target in Android accessibility
-   settings if needed. To use the optional floating lens instead, turn on
-   **Show lens over other apps** in ViewOwl.
-4. **Tap an element** in the preview. Details appear below the screenshot on a
-   phone and to the right on a landscape tablet. **Back to app** or the system
-   **Back** button returns to the app.
+3. **Open the app you want to inspect** and tap the ViewOwl owl handle on the
+   left screen edge. Drag it up or down to move it. Turn off **Show handle on
+   screen edge** in ViewOwl to hide it.
+4. **Tap an element** in the preview. A bottom sheet shows the element class and
+   id; choose **More details** to open the full report. On a landscape tablet
+   the preview and report sit side by side. The back arrow or system **Back**
+   returns to the app.
 5. **Check for updates** in the **Updates** card to download a new build.
 
 > Inspection works offline. ViewOwl uses the internet for updates.
@@ -88,8 +96,9 @@ ViewOwl DEBUG on Android 11+ and enable its accessibility service.
 - Accessibility APIs expose view structure and properties; text colour, font
   size and third-party string resource names are unavailable.
 - Layout infers containers and spacing from screen geometry.
-- The preview keeps the system navigation bar visible. **Back to app** and the
-  system **Back** button close the overlay and return to the app.
+- The overlay sits below the status bar and above the system navigation bar,
+  which stays visible and tappable. The back arrow and the system **Back**
+  button close the overlay and return to the app.
 
 ## Security and privacy
 
@@ -98,9 +107,9 @@ ViewOwl DEBUG on Android 11+ and enable its accessibility service.
   APK when you choose to update.
 - Before installation it verifies the APK's SHA-256 checksum and confirms that
   its signature matches the installed app; invalid downloads are deleted.
-- `BIND_ACCESSIBILITY_SERVICE` reads the view tree on demand when you press the
-  accessibility button or tap the optional lens. `QUERY_ALL_PACKAGES` provides
-  local metadata about the inspected app.
+- `BIND_ACCESSIBILITY_SERVICE` reads the view tree on demand when you tap the
+  owl handle. `QUERY_ALL_PACKAGES` provides local metadata about the inspected
+  app.
 - Screenshots are optional and stored in the app cache. Export opens the
   Android share sheet, where you choose where to send the report.
 - Keep signing keys, keystores and `local.properties` outside Git.
@@ -134,13 +143,13 @@ MVVM with StateFlow, a Gradle version catalog, Android Lint and Detekt.
 ```text
 :app, :feature:home, :feature:inspector   Hilt app, Home, and inspector screens
 :core:model, :core:data, :core:inspection  Models, lint, layout, repositories, JSON/ZIP export
-:core:designsystem, :service              Compose theme; AccessibilityService, accessibility button, optional lens, overlay
+:core:designsystem, :service              Compose theme; AccessibilityService, owl handle, overlay
 ```
 
 See [Architecture](docs/ARCHITECTURE.md) for module dependencies and report
 flow, and [Releasing](docs/RELEASING.md) for the release workflow. Start with
 `:core:model` for pure Kotlin behavior and tests, `:feature:inspector` for the
-Compose UI, and `:service` for the accessibility button, optional lens, screen capture and overlay.
+Compose UI, and `:service` for the owl handle, screen capture and overlay.
 
 <details>
 <summary><strong>Debug run commands and test status broadcast</strong></summary>

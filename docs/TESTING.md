@@ -28,20 +28,20 @@ gitleaks detect --source . --redact --log-opts="--all"
 ## Device test
 
 1. Install **ViewOwl DEBUG** and enable its accessibility service.
-2. Open Android Settings, press the accessibility button, and select an element
-   near the bottom of the preview. The details should open on a phone and
-   appear on the right on a landscape tablet.
+2. Open Android Settings, tap the owl handle, and select an element near the
+   bottom of the preview. The details should open on a phone and appear on the
+   right on a landscape tablet.
 3. Choose **Measure**. Tap one element to see its margins to the screen edges.
    Tap a second element to see the gap between them plus the remaining outer
    margins. Zoom in and verify that the values in dp stay the same.
 4. In **Hierarchy**, expand a branch and select a row. Check that the
    selection appears in the preview. Use **Back to app** to return to Settings.
-5. Press the accessibility button again to reopen the inspector.
+5. Tap the owl handle again to reopen the inspector.
 6. Press the system **Back** button; the overlay should close while the app
    underneath stays open.
-7. Turn on **Show lens over other apps** in ViewOwl and verify that the optional
-   floating lens appears over Settings and opens the same preview. Turn it off
-   again to check that the lens disappears.
+7. The side handle is on by default on the left edge. Drag it up and down,
+   tap it to open the same preview, and turn off **Show handle on screen edge**
+   in ViewOwl to check that it disappears.
 
 The ADB scripts in `docs/` target a dedicated Pixel 8 emulator and use
 its touch coordinates.
@@ -72,9 +72,10 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 ```
 
 The Compose tests render the home screen with fixed state. They cover setup,
-service recovery, the accessibility button ready state, the optional floating
-lens toggle (off by default), updates, the accessibility status pill at large
-font sizes, and the licence dialog.
+service recovery, the side handle toggle, the available-update indicator and
+pulsing dot, the accessibility status pill at large font sizes, and the licence
+dialog. Overlay tests cover Inspect, Measure and App modes, the element sheet,
+report tabs, screenshot fallback and the copy confirmation.
 
 `ANDROID_SERIAL` picks the device when more than one is attached. The tests
 use Espresso 3.7 and scroll the lazy list before asserting, because Compose
@@ -85,7 +86,8 @@ composes only visible items.
 1. Open ViewOwl on a device with internet access. The **Updates** card
    shows the installed version and the result of the GitHub Releases check.
 2. If the repository has no releases, the card shows **No releases published
-   yet**. When a newer version is published, it shows **Download update**.
+   yet**. When a newer version is published, the card gets an amber left rail,
+   a pulsing dot next to **UPDATES**, and shows **Download update**.
 3. Tap **Download update** and check the progress bar. When it finishes, the
    button changes to **Install update** and Android asks for permission to install.
 4. A checksum or signature mismatch should show an error and delete the
@@ -96,11 +98,3 @@ The [Release workflow](../.github/workflows/release.yml) also verifies
 releases. A `vX.Y.Z` tag runs `check`, `lintRelease`, and
 `assembleRelease`, then publishes the result to GitHub Releases. See the
 [release guide](RELEASING.md) for details.
-
-
-3. Select **Measure**. Select two elements: the bar shows the horizontal and
-   vertical gap plus left/right/top/bottom edge offsets (0 means aligned).
-   Zoom the preview and check that the values survive. Tap a third element and
-   the measurement re-anchors to the first one.
-4. In **Element**, use **Next** and **Prev** to move between siblings; the
-   buttons appear only when a sibling exists.

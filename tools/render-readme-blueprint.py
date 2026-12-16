@@ -196,12 +196,12 @@ def panel_inspect(canvas: Image.Image, x: int, y: int, w: int, h: int) -> None:
     px = x + (w - phone_w) // 2
     py = y + 108
     bx, by, bw, bh = paste_rounded(canvas, source, px, py, 408, 26)
-    for num, (rx, ry) in [(1, (0.50, 0.30)), (2, (0.74, 0.57)), (3, (0.48, 0.70))]:
+    for num, (rx, ry) in [(1, (0.50, 0.30)), (2, (0.20, 0.455)), (3, (0.76, 0.66))]:
         badge(canvas, round(bx + bw * rx), round(by + bh * ry), num)
     legend(canvas, x + 26, y + 536, w - 52, [
         "Live preview freezes the app under inspection",
-        "Tabs: App, Element, Hierarchy, Layout, Strings, Lint",
-        "Parent, Next, First child and one-tap copy actions",
+        "Report tabs: Element, Hierarchy, Layout, Strings, Lint",
+        "Parent, Prev, Next, First child and one-tap copy actions",
     ])
 
 
@@ -238,7 +238,7 @@ def panel_export(canvas: Image.Image, x: int, y: int, w: int, h: int) -> None:
     py = y + 118
     canvas.paste(phone, (px, py), phone)
     bx, by, bw, bh = px, py, phone.width, phone.height
-    for num, (rx, ry) in [(1, (0.84, 0.33)), (2, (0.84, 0.24))]:
+    for num, (rx, ry) in [(1, (0.86, 0.405)), (2, (0.86, 0.245))]:
         badge(canvas, round(bx + bw * rx), round(by + bh * ry), num, radius=14)
 
     card_x = px + phone.width + 12
@@ -260,7 +260,7 @@ def panel_export(canvas: Image.Image, x: int, y: int, w: int, h: int) -> None:
     badge(canvas, card_x + card_w - 16, card_y + 16, 3, radius=14)
     legend(canvas, x + 26, y + 536, w - 52, [
         "Share capture (ZIP): report.json + optional screenshot",
-        "JSON and ZIP captures for bug reports and scripts",
+        "Share screenshot (PNG) or JSON, capture again from the menu",
         "MCP tools read captures or grab a live ADB screen (DEBUG)",
     ])
 

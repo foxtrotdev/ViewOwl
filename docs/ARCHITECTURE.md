@@ -1,8 +1,8 @@
 # ViewOwl architecture
 
-ViewOwl is a modular Android app. The main flow uses the accessibility button
-and inspector overlay; an optional floating lens is off by default. A dedicated
-activity displays the full report.
+ViewOwl is a modular Android app. The main flow uses the owl handle and
+inspector overlay with Inspect, Measure and App modes. A dedicated activity
+displays the full report.
 
 | Layer | Modules | Responsibilities |
 | --- | --- | --- |
