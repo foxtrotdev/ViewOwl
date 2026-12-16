@@ -99,6 +99,18 @@ jobs:
             :app:connectedDebugAndroidTest
             :feature:inspector:connectedDebugAndroidTest
 
+      - name: Upload instrumentation reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instrumentation-reports
+          path: |
+            app/build/outputs/androidTest-results
+            feature/inspector/build/outputs/androidTest-results
+            app/build/reports/androidTests
+            feature/inspector/build/reports/androidTests
+          if-no-files-found: ignore
+
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -173,12 +173,14 @@ class OverlayMeasureTest {
 
         compose.onNodeWithText("APPLICATION").assertExists()
         val list = compose.onNode(hasScrollAction())
-        list.performScrollToNode(hasText("Open in Play Store"))
-        compose.onNodeWithText("Open app info").assertExists()
-        compose.onNodeWithText("Open in Play Store").assertExists()
-        list.performScrollToNode(hasText("Copy issue summary"))
-        compose.onNodeWithText("Copy issue summary").assertExists()
-        compose.onNodeWithText("Copy device & display info").assertExists()
+        fun assertAfterScroll(text: String) {
+            list.performScrollToNode(hasText(text))
+            compose.onNodeWithText(text).assertExists()
+        }
+        assertAfterScroll("Open app info")
+        assertAfterScroll("Open in Play Store")
+        assertAfterScroll("Copy issue summary")
+        assertAfterScroll("Copy device & display info")
         compose.onNodeWithText("Copy ADB commands").assertDoesNotExist()
     }
 
