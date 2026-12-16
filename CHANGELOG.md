@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.0
+
+Features
+
+• The ViewOwl owl handle on the left screen edge replaces the floating lens and the system accessibility button. Drag it up and down and tap it to inspect.
+• Redesigned overlay with a minimal top bar, Inspect, Measure and App mode bar, an element sheet with More details, and report tabs with a preview.
+• App mode actions: open app info, uninstall, open in Play Store, copy issue summary, copy device and display info, copy package name, copy app version and copy screen name.
+• Copy element summary, copy lint findings and an in-overlay Copied to clipboard confirmation.
+• Share screenshot (PNG), Copy JSON, Share JSON and Share capture (ZIP) from the overflow menu. The full report also shares PNG screenshots.
+• Environment details include font scale, dark mode and RTL in the JSON and copy actions.
+• An available update highlights the Updates card with an amber left rail and a pulsing dot.
+
+Fixes
+
+• Tapping list row padding selects the row block instead of a distant text label.
+• System overlays such as the clipboard preview no longer close the inspector overlay.
+• The overlay sits below the status bar and above the navigation bar without a black band.
+• Long element ids and labels wrap in the element sheet instead of being cut off.
+
 ## 1.7.0
 
 Features
