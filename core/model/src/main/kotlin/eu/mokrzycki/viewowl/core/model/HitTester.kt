@@ -3,7 +3,7 @@ package eu.mokrzycki.viewowl.core.model
 /**
  * Finds the most specific visible node at a screen coordinate.
  * Exact hits use the deepest, smallest node in the topmost window. A tap on
- * list padding can resolve to a visible label aligned with the tap in the row.
+ * list row padding resolves to the clickable row block instead of a distant label.
  */
 object HitTester {
     fun findNodeAt(snapshot: InspectionSnapshot, x: Int, y: Int): NodeSnapshot? {
@@ -37,27 +37,9 @@ object HitTester {
         }
         if (control != null && control.uid != hit.uid) return control
         // A compact element inside the row is a real target: a badge, an icon
-        // panel or a small decoration. Only wide row-level padding falls back.
+        // panel or a small decoration. Wide row-level padding means the row itself.
         if (hit.bounds.width * 2 <= row.bounds.width) return hit
-
-        var closest: NodeSnapshot? = null
-        var shortest = Int.MAX_VALUE
-        row.forEachNode { node ->
-            val bounds = node.bounds
-            if (node.uid != row.uid && node.isLabelAt(y)) {
-                val distance = maxOf(bounds.left - x, x - bounds.right + 1, 0)
-                if (distance < shortest || (distance == shortest && node.depth > (closest?.depth ?: -1))) {
-                    closest = node
-                    shortest = distance
-                }
-            }
-        }
-        return closest ?: row.takeIf { it.clickable || it.hasText } ?: hit
-    }
-
-    private fun NodeSnapshot.isLabelAt(y: Int): Boolean {
-        if (!visible || !hasText || editable || checkable) return false
-        return !bounds.isEmpty && y >= bounds.top && y < bounds.bottom
+        return row.takeIf { it.clickable || it.hasText } ?: hit
     }
 
     private fun NodeSnapshot.isListContainer(): Boolean =

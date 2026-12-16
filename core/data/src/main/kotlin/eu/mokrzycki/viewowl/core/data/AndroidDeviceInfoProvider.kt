@@ -1,7 +1,9 @@
 package eu.mokrzycki.viewowl.core.data
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
+import android.view.View
 import android.view.WindowManager
 import eu.mokrzycki.viewowl.core.model.DeviceInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,6 +24,7 @@ class AndroidDeviceInfoProvider @Inject constructor(
             width = bounds.width()
             height = bounds.height()
         }
+        val configuration = context.resources.configuration
         return DeviceInfo(
             manufacturer = Build.MANUFACTURER.orEmpty(),
             brand = Build.BRAND.orEmpty(),
@@ -32,6 +35,10 @@ class AndroidDeviceInfoProvider @Inject constructor(
             widthPx = width,
             heightPx = height,
             locale = Locale.getDefault().toLanguageTag(),
+            fontScale = configuration.fontScale,
+            darkMode = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES,
+            rtl = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
         )
     }
 }

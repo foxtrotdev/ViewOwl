@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.mokrzycki.viewowl.core.data.InspectorController
@@ -68,6 +69,7 @@ class InspectorActivity : ComponentActivity() {
                     onShareJson = {
                         viewModel.exportJson()?.let(::shareJson)
                     },
+                    onShareScreenshot = ::shareScreenshot,
                     onSaveJson = {
                         viewModel.exportJson()?.let {
                             pendingJson = it
@@ -80,6 +82,7 @@ class InspectorActivity : ComponentActivity() {
                         copyText("Package", it)
                         toast("Package copied")
                     },
+                    onOpenPlayStore = ::openPlayStore,
                 )
             }
         }
@@ -98,6 +101,18 @@ class InspectorActivity : ComponentActivity() {
     private fun pickAgain() {
         controller.startPick(delayMs = 400)
         finish()
+    }
+
+    private fun openPlayStore(packageName: String) {
+        val market = Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri())
+        val opened = runCatching { startActivity(market) }.isSuccess
+        if (!opened) {
+            val web = Intent(
+                Intent.ACTION_VIEW,
+                "https://play.google.com/store/apps/details?id=$packageName".toUri(),
+            )
+            runCatching { startActivity(web) }.onFailure { toast("Cannot open Play Store") }
+        }
     }
 
     private fun openAppInfo(packageName: String) {
@@ -123,6 +138,32 @@ class InspectorActivity : ComponentActivity() {
         }
         runCatching {
             startActivity(Intent.createChooser(intent, "Share ViewOwl report"))
+        }.onFailure { toast("No sharing app available") }
+    }
+
+    private fun shareScreenshot(path: String) {
+        val source = java.io.File(path)
+        if (!source.exists()) {
+            toast("No screenshot available")
+            return
+        }
+        val file = java.io.File(cacheDir, "viewowl-screenshot.png")
+        val intent = runCatching {
+            source.copyTo(file, overwrite = true)
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_SUBJECT, "ViewOwl screenshot")
+                putExtra(Intent.EXTRA_TEXT, "ViewOwl screenshot (PNG attached).")
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = ClipData.newUri(contentResolver, "ViewOwl screenshot", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }.onFailure {
+            toast("Could not prepare screenshot PNG")
+        }.getOrNull() ?: return
+        runCatching {
+            startActivity(Intent.createChooser(intent, "Share ViewOwl screenshot"))
         }.onFailure { toast("No sharing app available") }
     }
 

@@ -65,6 +65,9 @@ object InspectionJsonExporter {
         put("widthPx", widthPx)
         put("heightPx", heightPx)
         put("locale", locale)
+        put("fontScale", fontScale.toDouble())
+        put("darkMode", darkMode)
+        put("rtl", rtl)
     }
 
     private fun WindowSnapshot.toJson(): JSONObject = JSONObject().apply {

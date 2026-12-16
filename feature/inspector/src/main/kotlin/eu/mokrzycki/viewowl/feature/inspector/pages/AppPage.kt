@@ -2,6 +2,7 @@ package eu.mokrzycki.viewowl.feature.inspector.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,9 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,12 +20,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.components.MonoSmallText
 import eu.mokrzycki.viewowl.core.designsystem.components.PropertyRow
 import eu.mokrzycki.viewowl.core.designsystem.components.SectionCard
 import eu.mokrzycki.viewowl.core.designsystem.components.SectionTitle
 import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
+import eu.mokrzycki.viewowl.feature.inspector.appVersionSummary
+import eu.mokrzycki.viewowl.feature.inspector.bugReportSummary
+import eu.mokrzycki.viewowl.feature.inspector.components.InspectorActionButton
+import eu.mokrzycki.viewowl.feature.inspector.copyText
+import eu.mokrzycki.viewowl.feature.inspector.environmentSummary
 import eu.mokrzycki.viewowl.feature.inspector.formatTimestamp
 import eu.mokrzycki.viewowl.feature.inspector.toReadable
 
@@ -36,10 +41,12 @@ fun AppPage(
     onOpenAppInfo: (String) -> Unit,
     onUninstall: (String) -> Unit,
     onCopyPackage: (String) -> Unit,
+    onOpenPlayStore: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val app = snapshot.appInfo
     val packageName = snapshot.targetPackage
+    val context = LocalContext.current
     var showAllPermissions by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -126,22 +133,55 @@ fun AppPage(
             }
         }
 
-        item {
-            SectionCard(title = "Actions") {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (packageName != null) {
-                        Button(onClick = { onOpenAppInfo(packageName) }) {
-                            Text("App info")
-                        }
-                        OutlinedButton(onClick = { onUninstall(packageName) }) {
-                            Text("Uninstall")
-                        }
+        if (packageName != null) {
+            item {
+                SectionCard(title = "Actions") {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        InspectorActionButton("Open app info") { onOpenAppInfo(packageName) }
+                        InspectorActionButton("Uninstall app") { onUninstall(packageName) }
+                        InspectorActionButton("Open in Play Store") { onOpenPlayStore(packageName) }
                     }
                 }
-                if (packageName != null) {
-                    Spacer(Modifier.height(4.dp))
-                    TextButton(onClick = { onCopyPackage(packageName) }) {
-                        Text("Copy package name")
+            }
+        }
+
+        item {
+            SectionCard(title = "Bug report") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    InspectorActionButton("Copy issue summary") {
+                        copyText(context, "ViewOwl issue summary", bugReportSummary(snapshot))
+                    }
+                    InspectorActionButton("Copy device & display info") {
+                        copyText(context, "ViewOwl environment", environmentSummary(snapshot))
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = "Details") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (packageName != null) {
+                        InspectorActionButton("Copy package name") { onCopyPackage(packageName) }
+                    }
+                    if (app != null) {
+                        InspectorActionButton("Copy app version") {
+                            copyText(context, "App version", appVersionSummary(snapshot))
+                        }
+                    }
+                    snapshot.activityClass?.let { activity ->
+                        InspectorActionButton("Copy screen name") {
+                            copyText(context, "Activity", activity)
+                        }
                     }
                 }
             }

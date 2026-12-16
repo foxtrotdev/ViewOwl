@@ -73,13 +73,13 @@ fun NodeHeader(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (onParent != null) {
-                    InspectorActionButton("Parent", onParent)
+                    InspectorActionButton("Parent") { onParent() }
                 }
                 if (onPreviousSibling != null) {
-                    InspectorActionButton("Prev", onPreviousSibling)
+                    InspectorActionButton("Prev") { onPreviousSibling() }
                 }
                 if (onNextSibling != null) {
-                    InspectorActionButton("Next", onNextSibling)
+                    InspectorActionButton("Next") { onNextSibling() }
                 }
                 if (onSelectChild != null) {
                     val firstChild = node.children.firstOrNull { it.visible }

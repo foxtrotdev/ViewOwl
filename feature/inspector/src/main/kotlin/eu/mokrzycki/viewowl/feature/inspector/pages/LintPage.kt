@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.components.EmptyState
 import eu.mokrzycki.viewowl.core.designsystem.components.SectionCard
@@ -23,6 +24,9 @@ import eu.mokrzycki.viewowl.core.model.InspectionSnapshot
 import eu.mokrzycki.viewowl.core.model.LintEngine
 import eu.mokrzycki.viewowl.core.model.LintIssue
 import eu.mokrzycki.viewowl.core.model.LintSeverity
+import eu.mokrzycki.viewowl.feature.inspector.components.InspectorActionButton
+import eu.mokrzycki.viewowl.feature.inspector.copyText
+import eu.mokrzycki.viewowl.feature.inspector.lintSummary
 
 @Composable
 fun LintPage(
@@ -31,6 +35,7 @@ fun LintPage(
     modifier: Modifier = Modifier,
 ) {
     val report = remember(snapshot) { LintEngine.analyze(snapshot) }
+    val context = LocalContext.current
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -48,6 +53,11 @@ fun LintPage(
                     text = "${report.nodeCount} nodes checked offline.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                InspectorActionButton(
+                    label = "Copy lint findings",
+                    onClick = { copyText(context, "ViewOwl lint", lintSummary(snapshot)) },
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }

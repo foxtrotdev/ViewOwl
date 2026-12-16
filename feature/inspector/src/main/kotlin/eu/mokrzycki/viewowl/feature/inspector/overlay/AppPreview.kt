@@ -4,19 +4,16 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
@@ -67,6 +64,8 @@ internal fun AppPreview(
     measurement: MeasurementSelection?,
     onMeasurementChange: (MeasurementSelection?) -> Unit,
     modifier: Modifier = Modifier,
+    zoomRequest: Int = 0,
+    onMagnifiedChange: (Boolean) -> Unit = {},
 ) {
     val pick by rememberUpdatedState<(NodeSnapshot) -> Unit> { node ->
         if (measurement == null) onPick(node.uid) else onMeasurementChange(measurement.pick(node))
@@ -85,6 +84,21 @@ internal fun AppPreview(
     val frame = magnifiedFrame ?: fit
     val currentFrame by rememberUpdatedState(frame)
     val magnified = magnifiedFrame != null
+    LaunchedEffect(zoomRequest) {
+        if (zoomRequest > 0 && !fit.bounds.isEmpty) {
+            magnifiedFrame = if (magnifiedFrame != null) {
+                null
+            } else {
+                fit.magnify(
+                    paneWidth = viewport.width,
+                    paneHeight = viewport.height,
+                    factor = 2.5f,
+                    anchor = selected?.bounds?.let { PreviewFrame.ScreenPoint(it.centerX, it.centerY) },
+                )
+            }
+        }
+    }
+    LaunchedEffect(magnified) { onMagnifiedChange(magnified) }
     val wireframe = remember(snapshot, image) {
         if (image != null) emptyList() else snapshot.allNodes.filter {
             it.visible && !it.bounds.isEmpty && (it.clickable || !it.text.isNullOrBlank())
@@ -135,41 +149,6 @@ internal fun AppPreview(
     }
 
     Column(modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("App preview", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = when {
-                        measurement != null && magnified -> "Drag to move"
-                        measurement != null -> "Tap again to deselect"
-                        magnified -> "Drag to move · Tap to inspect"
-                        image != null -> "Tap an element to inspect"
-                        else -> "Tap a box to inspect"
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            TextButton(
-                onClick = { onMeasurementChange(if (measurement == null) MeasurementSelection() else null) },
-            ) {
-                Text(if (measurement == null) "Measure" else "Done")
-            }
-            TextButton(
-                enabled = !fit.bounds.isEmpty,
-                onClick = {
-                    val anchor = measurement?.second ?: measurement?.first ?: selected
-                    magnifiedFrame = if (magnified) null else fit.magnify(
-                        paneWidth = viewport.width,
-                        paneHeight = viewport.height,
-                        factor = 2.5f,
-                        anchor = anchor?.bounds?.let { PreviewFrame.ScreenPoint(it.centerX, it.centerY) },
-                    )
-                },
-            ) {
-                Text(if (magnified) "Fit screen" else "Zoom in")
-            }
-        }
         Canvas(
             Modifier.weight(1f).fillMaxWidth().clipToBounds()
                 .testTag("appPreview")

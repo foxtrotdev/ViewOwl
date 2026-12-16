@@ -64,14 +64,14 @@ class HitTesterTest {
     }
 
     @Test
-    fun `list row padding on the title and subtitle baselines selects the corresponding text`() {
+    fun `list row padding selects the row block instead of a distant label`() {
         val snapshot = settingsList()
 
-        assertEquals(22, HitTester.findNodeAt(snapshot, 900, 350)?.uid)
-        assertEquals(22, HitTester.findNodeAt(snapshot, 1050, 350)?.uid)
-        assertEquals(23, HitTester.findNodeAt(snapshot, 900, 410)?.uid)
+        assertEquals(17, HitTester.findNodeAt(snapshot, 900, 350)?.uid)
+        assertEquals(17, HitTester.findNodeAt(snapshot, 1050, 350)?.uid)
+        assertEquals(17, HitTester.findNodeAt(snapshot, 900, 410)?.uid)
         assertEquals(22, HitTester.findNodeAt(snapshot, 250, 350)?.uid)
-        assertEquals(25, HitTester.findNodeAt(snapshot, 900, 530)?.uid)
+        assertEquals(26, HitTester.findNodeAt(snapshot, 900, 530)?.uid)
     }
 
     @Test

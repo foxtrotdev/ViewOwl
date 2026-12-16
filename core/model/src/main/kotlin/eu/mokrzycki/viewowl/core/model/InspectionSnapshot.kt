@@ -160,6 +160,9 @@ data class DeviceInfo(
     val widthPx: Int,
     val heightPx: Int,
     val locale: String,
+    val fontScale: Float = 1f,
+    val darkMode: Boolean = false,
+    val rtl: Boolean = false,
 )
 
 data class InspectionSnapshot(

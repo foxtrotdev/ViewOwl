@@ -40,6 +40,7 @@ import eu.mokrzycki.viewowl.feature.inspector.pages.LintPage
 import eu.mokrzycki.viewowl.feature.inspector.pages.StringsPage
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList")
 @Composable
 fun InspectorScreen(
     state: InspectorUiState,
@@ -50,10 +51,12 @@ fun InspectorScreen(
     onTabSelected: (InspectorTab) -> Unit,
     onCopyJson: () -> Unit,
     onShareJson: () -> Unit,
+    onShareScreenshot: (String) -> Unit,
     onSaveJson: () -> Unit,
     onOpenAppInfo: (String) -> Unit,
     onUninstall: (String) -> Unit,
     onCopyPackage: (String) -> Unit,
+    onOpenPlayStore: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snapshot = state.snapshot
@@ -114,6 +117,15 @@ fun InspectorScreen(
                                     onShareJson()
                                 },
                             )
+                            snapshot.screenshotPath?.let { path ->
+                                DropdownMenuItem(
+                                    text = { Text("Share screenshot (PNG)") },
+                                    onClick = {
+                                        exportMenu = false
+                                        onShareScreenshot(path)
+                                    },
+                                )
+                            }
                             DropdownMenuItem(
                                 text = { Text("Save JSON") },
                                 onClick = {
@@ -185,6 +197,7 @@ fun InspectorScreen(
                         onOpenAppInfo = onOpenAppInfo,
                         onUninstall = onUninstall,
                         onCopyPackage = onCopyPackage,
+                        onOpenPlayStore = onOpenPlayStore,
                     )
                     InspectorTab.ELEMENT -> ElementPage(
                         snapshot = snapshot,

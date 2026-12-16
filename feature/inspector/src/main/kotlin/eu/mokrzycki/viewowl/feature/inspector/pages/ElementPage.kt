@@ -72,7 +72,7 @@ fun ElementPage(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    InspectorActionButton("Copy all") {
+                    InspectorActionButton("Copy summary") {
                         copyText(context, "ViewOwl element", node.asText(snapshot))
                     }
                     InspectorActionButton("Copy id") {
@@ -223,6 +223,8 @@ fun ElementPage(
 }
 
 private fun NodeSnapshot.asText(snapshot: InspectionSnapshot): String = buildString {
+    val path = snapshot.pathTo(uid).joinToString(" > ") { it.className.substringAfterLast('.') }
+    appendLine("path: $path")
     appendLine("class: $className")
     appendLine("viewId: ${viewId ?: "-"}")
     appendLine("package: $packageName")

@@ -2,11 +2,14 @@ package eu.mokrzycki.viewowl.feature.inspector.overlay
 
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.percentOffset
 import android.graphics.Bitmap
@@ -128,7 +131,7 @@ class OverlayMeasureTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        compose.onNodeWithText("App preview").assertExists()
+        compose.onNodeWithTag("appPreview").assertExists()
         file.delete()
     }
 
@@ -147,6 +150,48 @@ class OverlayMeasureTest {
                 .isNotEmpty()
         }
         compose.onNode(hasContentDescription(expected, substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun tappingElementShowsElementSheetWithReport() {
+        showOverlay()
+
+        compose.onNodeWithTag("appPreview").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
+
+        compose.onNodeWithText("Item").assertExists()
+        compose.onNodeWithText("More details").performClick()
+        compose.onNodeWithText("ELEMENT").assertExists()
+        compose.onNodeWithText("HIERARCHY").assertExists()
+        compose.onNodeWithText("APP").assertDoesNotExist()
+    }
+
+    @Test
+    fun appModeShowsAppOverviewWithoutSelection() {
+        showOverlay()
+
+        compose.onNodeWithText("App").performClick()
+
+        compose.onNodeWithText("APPLICATION").assertExists()
+        val list = compose.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("Open in Play Store"))
+        compose.onNodeWithText("Open app info").assertExists()
+        compose.onNodeWithText("Open in Play Store").assertExists()
+        list.performScrollToNode(hasText("Copy issue summary"))
+        compose.onNodeWithText("Copy issue summary").assertExists()
+        compose.onNodeWithText("Copy device & display info").assertExists()
+        compose.onNodeWithText("Copy ADB commands").assertDoesNotExist()
+    }
+
+    @Test
+    fun copyingShowsConfirmationInsideOverlay() {
+        showOverlay()
+
+        compose.onNodeWithText("App").performClick()
+        val list = compose.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("Copy issue summary"))
+        compose.onNodeWithText("Copy issue summary").performClick()
+
+        compose.onNodeWithText("Copied to clipboard").assertExists()
     }
 
     @Test
