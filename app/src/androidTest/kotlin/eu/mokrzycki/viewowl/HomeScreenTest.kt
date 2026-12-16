@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -55,6 +56,7 @@ class HomeScreenTest {
         )
 
         scrollTo("Download update")
+        compose.onNodeWithTag("updateIndicator").assertExists()
         compose.onNodeWithText("Version 1.4.0 is available", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Faster captures").assertIsDisplayed()
         compose.onNodeWithText("Download update").assertIsDisplayed()
@@ -151,22 +153,22 @@ class HomeScreenTest {
     }
 
     @Test
-    fun readyExplainsAccessibilityButtonWhenLensIsOff() {
-        show(HomeUiState(accessibilityEnabled = true, controllerConnected = true))
+    fun readyExplainsSideHandleWhenItIsOff() {
+        show(HomeUiState(accessibilityEnabled = true, controllerConnected = true, bubbleEnabled = false))
 
-        compose.onNodeWithText("Press the accessibility button or shortcut over any app", substring = true)
+        compose.onNodeWithText("Turn on the side handle below to inspect another app", substring = true)
             .assertIsDisplayed()
-        scrollTo("FLOATING LENS")
-        compose.onNodeWithText("FLOATING LENS").assertIsDisplayed()
+        scrollTo("SIDE HANDLE")
+        compose.onNodeWithText("SIDE HANDLE").assertIsDisplayed()
     }
 
     @Test
-    fun tappingTheLensSettingTurnsItOnByDefaultOff() {
-        var enabled = false
-        show(HomeUiState(bubbleEnabled = false), onToggleBubble = { enabled = it })
+    fun tappingTheHandleSettingTurnsItOffByDefaultOn() {
+        var enabled = true
+        show(HomeUiState(bubbleEnabled = true), onToggleBubble = { enabled = it })
 
-        compose.onNode(hasText("Show lens over other apps") and isToggleable()).performClick()
-        assertTrue(enabled)
+        compose.onNode(hasText("Show handle on screen edge") and isToggleable()).performClick()
+        assertTrue(!enabled)
     }
 
     @Test

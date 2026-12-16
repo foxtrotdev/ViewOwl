@@ -1,7 +1,14 @@
 package eu.mokrzycki.viewowl.feature.home
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,14 +40,19 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.mokrzycki.viewowl.core.designsystem.R as DesignSystemR
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.testTag
 import eu.mokrzycki.viewowl.core.designsystem.components.SectionCard
 import eu.mokrzycki.viewowl.core.designsystem.components.StatusPill
 import eu.mokrzycki.viewowl.core.designsystem.theme.MonoStyle
@@ -88,10 +100,8 @@ fun HomeScreen(
                                 "Android accessibility settings. On Android 13+ you may need to allow restricted settings first."
                             !state.controllerConnected -> "Waiting for the service to connect… " +
                                 "If this continues, turn ViewOwl off and on in accessibility settings."
-                            state.bubbleEnabled -> "Press the accessibility button or tap the floating lens over any app, " +
-                                "then choose an element to see its details."
-                            else -> "Press the accessibility button or shortcut over any app, " +
-                                "then choose an element to see its details."
+                            state.bubbleEnabled -> "Tap the owl handle over any app, then choose an element to see its details."
+                            else -> "Turn on the side handle below to inspect another app, or tap Inspect previous app."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -112,7 +122,7 @@ fun HomeScreen(
             }
 
             item {
-                SectionCard(title = "Floating lens") {
+                SectionCard(title = "Side handle") {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .toggleable(value = state.bubbleEnabled, role = Role.Switch, onValueChange = onToggleBubble),
@@ -120,9 +130,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Show lens over other apps", style = MaterialTheme.typography.bodyMedium)
+                            Text("Show handle on screen edge", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                text = "Off by default. Turn it on to tap the lens over other apps; tap × beside it to hide it.",
+                                text = "On by default. Drag the owl up or down along the screen edge; tap it to inspect.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -222,7 +232,17 @@ private fun UpdatesSection(
     onInstallUpdate: () -> Unit,
     onOpenGithub: () -> Unit,
 ) {
-    SectionCard(title = "Updates") {
+    val updateAvailable = state.update is UpdateUiState.Available
+    val titlePrefix: (@Composable () -> Unit)? = if (updateAvailable) {
+        { PulsingUpdateDot() }
+    } else {
+        null
+    }
+    SectionCard(
+        title = "Updates",
+        accentColor = if (updateAvailable) MaterialTheme.colorScheme.primary else null,
+        titlePrefix = titlePrefix,
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -311,6 +331,34 @@ private fun UpdatesSection(
                 Button(onClick = onCheckUpdates) { Text("Retry") }
             }
         }
+    }
+}
+
+@Composable
+private fun PulsingUpdateDot() {
+    val transition = rememberInfiniteTransition(label = "updateIndicator")
+    val pulse by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "updateIndicatorPulse",
+    )
+    Box(
+        modifier = Modifier.size(14.dp).testTag("updateIndicator"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(14.dp).graphicsLayer {
+                val scale = 0.55f + pulse * 0.75f
+                scaleX = scale
+                scaleY = scale
+                alpha = 0.35f * (1f - pulse)
+            }.clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+        )
+        Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
     }
 }
 

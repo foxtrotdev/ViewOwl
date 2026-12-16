@@ -16,7 +16,7 @@ class SharedPrefsSettingsRepository @Inject constructor(
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _bubbleEnabled = MutableStateFlow(prefs.getBoolean(KEY_BUBBLE, false))
+    private val _bubbleEnabled = MutableStateFlow(prefs.getBoolean(KEY_BUBBLE, true))
     override val bubbleEnabled: StateFlow<Boolean> = _bubbleEnabled.asStateFlow()
 
     override fun setBubbleEnabled(enabled: Boolean) {
@@ -25,7 +25,7 @@ class SharedPrefsSettingsRepository @Inject constructor(
     }
 
     override fun bubblePosition(): BubblePosition =
-        BubblePosition(prefs.getInt(KEY_X, 0), prefs.getInt(KEY_Y, 0))
+        BubblePosition(0, prefs.getInt(KEY_Y, -1))
 
     override fun setBubblePosition(x: Int, y: Int) {
         prefs.edit().putInt(KEY_X, x).putInt(KEY_Y, y).apply()

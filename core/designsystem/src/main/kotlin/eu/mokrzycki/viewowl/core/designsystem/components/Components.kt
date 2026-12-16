@@ -1,12 +1,15 @@
 package eu.mokrzycki.viewowl.core.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,23 +37,42 @@ import eu.mokrzycki.viewowl.core.designsystem.theme.MonoStyle
 fun SectionCard(
     modifier: Modifier = Modifier,
     title: String? = null,
+    border: BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    accentColor: Color? = null,
+    titlePrefix: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = border,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            if (title != null) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                if (title != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (titlePrefix != null) {
+                            titlePrefix()
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        Text(
+                            text = title.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+                content()
             }
-            content()
+            if (accentColor != null) {
+                Box(Modifier.matchParentSize()) {
+                    Box(
+                        Modifier.align(Alignment.CenterStart).fillMaxHeight().width(4.dp)
+                            .background(accentColor),
+                    )
+                }
+            }
         }
     }
 }
