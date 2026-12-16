@@ -1,6 +1,5 @@
 package eu.mokrzycki.viewowl.service
 
-import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityService.ScreenshotResult
 import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
@@ -60,7 +59,6 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var bubbleJob: Job? = null
     private var captureExportJob: Job? = null
     private var bubble: BubbleController? = null
-    private var accessibilityButtonController: AccessibilityButtonController? = null
     private var overlay: InspectorOverlay? = null
     private var preparing = false
     private var liveCaptureInProgress = false
@@ -70,23 +68,12 @@ class InspectorAccessibilityService : AccessibilityService() {
     private var lastActivity: String? = null
     private var lastWindowChangeAt = 0L
 
-    private val accessibilityButtonCallback = object : AccessibilityButtonController.AccessibilityButtonCallback() {
-        override fun onClicked(controller: AccessibilityButtonController) {
-            startPick()
-        }
-    }
-
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Accessibility service connected")
         controller.attach(this)
         if (bubble == null) {
             bubble = BubbleController(this, settings) { startPick() }
-        }
-        if (accessibilityButtonController == null) {
-            accessibilityButtonController = getAccessibilityButtonController().also {
-                it.registerAccessibilityButtonCallback(accessibilityButtonCallback, handler)
-            }
         }
         // Do not flash the bubble over ViewOwl itself when the service reconnects.
         val activePackage = rootInActiveWindow?.packageName?.toString()
@@ -103,7 +90,7 @@ class InspectorAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString().orEmpty()
-        if (packageName.isBlank()) return
+        if (packageName.isBlank() || isTransientSystemWindow(packageName)) return
 
         if (packageName == this.packageName) {
             val className = event.className?.toString().orEmpty()
@@ -231,9 +218,31 @@ class InspectorAccessibilityService : AccessibilityService() {
             onSelected = { uid -> repository.select(uid) },
             onCopyJson = ::copyJson,
             onShareJson = ::shareJson,
+            onShareScreenshot = {
+                val chooser = runCatching { createScreenshotChooser(snapshot) }
+                    .onFailure {
+                        Log.e(TAG, "Could not prepare screenshot PNG", it)
+                        toast("Could not prepare screenshot PNG")
+                    }
+                    .getOrNull()
+                if (chooser != null) startExternal(chooser, "No sharing app available")
+            },
             onShareCapture = { uid -> shareCapture(snapshot, uid) },
             onOpenAppInfo = ::openAppInfo,
             onUninstall = ::uninstall,
+            onOpenPlayStore = { packageName ->
+                val market = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=$packageName"),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (!startExternal(market, "Cannot open Play Store", quiet = true)) {
+                    val web = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=$packageName"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startExternal(web, "Cannot open Play Store")
+                }
+            },
         )
         overlay = instance
         instance.show()
@@ -326,19 +335,20 @@ class InspectorAccessibilityService : AccessibilityService() {
      * Starting while the accessibility overlay is visible is more reliable than
      * starting from a background service after the overlay is gone.
      */
-    private fun startExternal(intent: Intent, failureMessage: String) {
+    private fun startExternal(intent: Intent, failureMessage: String, quiet: Boolean = false): Boolean {
         val source = overlay
         val started = runCatching { startActivity(intent) }
             .onSuccess { Log.i(TAG, "External activity started: ${intent.action}") }
             .onFailure {
                 Log.e(TAG, "External activity failed", it)
-                toast(failureMessage)
+                if (!quiet) toast(failureMessage)
             }
             .isSuccess
-        if (!started) return
+        if (!started) return false
         handler.postDelayed({
             if (source != null && overlay === source) closeOverlay()
         }, 300)
+        return true
     }
 
     private fun captureSnapshot(): InspectionSnapshot? {
@@ -403,8 +413,6 @@ class InspectorAccessibilityService : AccessibilityService() {
         pickToken++
         handler.removeCallbacksAndMessages(null)
         controller.detach(this)
-        accessibilityButtonController?.unregisterAccessibilityButtonCallback(accessibilityButtonCallback)
-        accessibilityButtonController = null
         bubbleJob?.cancel()
         scope.cancel()
         bubble?.destroy()
@@ -464,6 +472,19 @@ private fun AccessibilityService.liveWindow(): Pair<Int, String> {
         "Open the app you want to inspect and retry."
     }
     return root.windowId to target
+}
+
+private fun Context.createScreenshotChooser(snapshot: InspectionSnapshot): Intent {
+    val sourcePath = checkNotNull(snapshot.screenshotPath) { "No screenshot available" }
+    val file = File(cacheDir, "viewowl-screenshot.png")
+    File(sourcePath).copyTo(file, overwrite = true)
+    return createExportChooser(
+        file,
+        "image/png",
+        "Share ViewOwl screenshot",
+        "ViewOwl screenshot",
+        "ViewOwl screenshot (PNG attached).",
+    )
 }
 
 private fun Context.createExportChooser(

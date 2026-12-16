@@ -2,32 +2,22 @@ package eu.mokrzycki.viewowl.service.bubble
 
 import kotlin.math.roundToInt
 
-/** Screen position of the floating lens in pixels. */
+/** Screen position of the floating side handle in pixels. */
 data class BubblePosition(val x: Int, val y: Int)
 
 /**
- * Layout maths for the floating lens, kept free of Android classes so it can be
- * unit tested on the JVM: saved/default position and drag clamping.
+ * Layout maths for the floating side handle, kept free of Android classes so it
+ * can be unit tested on the JVM: saved/default position and vertical drag clamping.
  */
 object BubbleGeometry {
 
-    fun initial(savedX: Int, savedY: Int, defaultX: Int, defaultY: Int): BubblePosition =
-        if (savedX == 0 && savedY == 0) {
-            BubblePosition(defaultX, defaultY)
-        } else {
-            BubblePosition(savedX, savedY)
-        }
+    fun initial(savedY: Int, defaultY: Int, maxY: Int): BubblePosition {
+        val y = (if (savedY == UNSET_Y) defaultY else savedY).coerceIn(0, maxY.coerceAtLeast(0))
+        return BubblePosition(0, y)
+    }
 
-    fun clamp(position: BubblePosition, maxX: Int, maxY: Int): BubblePosition =
-        BubblePosition(
-            position.x.coerceIn(0, maxX.coerceAtLeast(0)),
-            position.y.coerceIn(0, maxY.coerceAtLeast(0)),
-        )
+    fun verticalDrag(startY: Int, dy: Float, maxY: Int): Int =
+        (startY + dy.roundToInt()).coerceIn(0, maxY.coerceAtLeast(0))
 
-    fun drag(start: BubblePosition, dx: Float, dy: Float, maxX: Int, maxY: Int): BubblePosition =
-        clamp(
-            BubblePosition(start.x + dx.roundToInt(), start.y + dy.roundToInt()),
-            maxX,
-            maxY,
-        )
+    const val UNSET_Y = -1
 }

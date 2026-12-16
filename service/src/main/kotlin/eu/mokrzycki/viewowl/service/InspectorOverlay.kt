@@ -28,9 +28,11 @@ class InspectorOverlay(
     private val onSelected: (Int) -> Unit,
     private val onCopyJson: (String) -> Unit,
     private val onShareJson: (String) -> Unit,
+    private val onShareScreenshot: () -> Unit,
     private val onShareCapture: (Int?) -> Unit,
     private val onOpenAppInfo: (String) -> Unit,
     private val onUninstall: (String) -> Unit,
+    private val onOpenPlayStore: (String) -> Unit,
 ) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val lifecycleOwner = OverlayLifecycleOwner()
@@ -40,7 +42,7 @@ class InspectorOverlay(
 
     fun show() {
         if (shown) return
-        val (windowHeight, navigationBarHeight) = windowMetrics()
+        val windowFit = windowMetrics()
         val frame = object : FrameLayout(service) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (handleOverlayBackKey(event.keyCode, event.action) { post(onClose) }) return true
@@ -69,7 +71,9 @@ class InspectorOverlay(
                     onShareCapture = onShareCapture,
                     onPickAgain = onPickAgain,
                     onClose = onClose,
-                    navigationBarHeightPx = navigationBarHeight,
+                    navigationBarHeightPx = windowFit.navigationBarHeight,
+                    onShareScreenshot = onShareScreenshot,
+                    onOpenPlayStore = onOpenPlayStore,
                 )
             }
         }
@@ -83,12 +87,13 @@ class InspectorOverlay(
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
-            windowHeight,
+            windowFit.height,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
+            y = windowFit.top
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -110,17 +115,26 @@ class InspectorOverlay(
         }
     }
 
-    private fun windowMetrics(): Pair<Int, Int> {
+    private fun windowMetrics(): WindowFit {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = windowManager.currentWindowMetrics
+            val statusBarHeight = metrics.windowInsets
+                .getInsets(WindowInsets.Type.statusBars())
+                .top
             val navigationBarHeight = metrics.windowInsets
                 .getInsets(WindowInsets.Type.navigationBars())
                 .bottom
-            val height = (metrics.bounds.height() - navigationBarHeight).coerceAtLeast(1)
-            return height to navigationBarHeight
+            val height = (metrics.bounds.height() - statusBarHeight - navigationBarHeight).coerceAtLeast(1)
+            return WindowFit(height, statusBarHeight, navigationBarHeight)
         }
-        return WindowManager.LayoutParams.MATCH_PARENT to 0
+        return WindowFit(WindowManager.LayoutParams.MATCH_PARENT, 0, 0)
     }
+
+    private data class WindowFit(
+        val height: Int,
+        val top: Int,
+        val navigationBarHeight: Int,
+    )
 
     private fun registerBackCallback(frame: FrameLayout) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return

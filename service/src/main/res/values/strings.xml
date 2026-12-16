@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inspect_screen">Inspect screen</string>
-    <string name="hide_floating_lens">Hide floating lens</string>
-    <string name="floating_lens_hidden">Lens hidden. Turn it back on in ViewOwl.</string>
     <string name="accessibility_service_label">ViewOwl inspector</string>
-    <string name="accessibility_service_description">Inspect view hierarchy, ids, bounds and accessibility data of the app on screen. Press the accessibility button or shortcut to open ViewOwl. Screenshots are optional. All data stays on this device.</string>
+    <string name="accessibility_service_description">Inspect view hierarchy, ids, bounds and accessibility data of the app on screen. Tap the ViewOwl owl handle to open ViewOwl. Screenshots are optional. All data stays on this device.</string>
 </resources>
